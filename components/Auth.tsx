@@ -22,8 +22,7 @@ import { Github } from "lucide-react";
 import { useEffect } from "react";
 import { useMounted } from "@/hooks/useMounted";
 import { useMutation } from "@tanstack/react-query";
-import axios from "axios";
-import { signIn, useSession } from "next-auth/react";
+import { signIn, signUp, useSession } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ThemeToggle } from "./ThemeToggle";
@@ -35,10 +34,10 @@ export const Auth = ({ isSignup }: { isSignup: boolean }) => {
   const session = useSession();
 
   useEffect(() => {
-    if (session.status === "authenticated") {
+    if (session.data) {
       router.push("/dashboard");
     }
-  }, [session.status, router]);
+  }, [session.data, router]);
 
   const form = useForm<SignInInput | SignUpInput>({
     resolver: zodResolver(isSignup ? SignupSchema : SigninSchema),
@@ -51,43 +50,35 @@ export const Auth = ({ isSignup }: { isSignup: boolean }) => {
 
   const signupMutation = useMutation({
     mutationFn: async (data: SignUpInput) => {
-      const response = await axios.post("/api/register", data);
-      if (!response.data) {
-        throw new Error("Signup failed");
+      const { error } = await signUp.email({
+        name: data.username,
+        email: data.email,
+        password: data.password,
+      });
+      if (error) {
+        throw new Error(error.message);
       }
-      return response.data;
     },
 
-    onSuccess: async (_, variables) => {
-      const result = await signIn("credentials", {
-        redirect: false,
-        email: variables.email,
-        password: variables.password,
-      });
-
-      if (result?.error) {
-        console.error("Signin error:", result.error);
-        throw new Error(result.error);
-      }
+    onSuccess: () => {
       router.push("/dashboard");
       toast.success("Signup successful!");
     },
 
     onError: (error) => {
       console.error("Signup error", error);
-      toast.error("Signup failed");
+      toast.error(error.message || "Signup failed");
     },
   });
 
   const signinMutation = useMutation({
     mutationFn: async (data: SignInInput) => {
-      const response = await signIn("credentials", {
-        redirect: false,
+      const { error } = await signIn.email({
         email: data.email,
         password: data.password,
       });
-      if (response?.error) {
-        throw new Error(response.error);
+      if (error) {
+        throw new Error(error.message);
       }
     },
     onSuccess: () => {
@@ -205,7 +196,10 @@ export const Auth = ({ isSignup }: { isSignup: boolean }) => {
           <div className="flex gap-2 w-full">
             <Button
               onClick={() => {
-                signIn("google", { callbackUrl: "/dashboard" });
+                signIn.social({
+                  provider: "google",
+                  callbackURL: "/dashboard",
+                });
               }}
               variant={"outline"}
               className="w-[49%] py-5"
@@ -241,7 +235,10 @@ export const Auth = ({ isSignup }: { isSignup: boolean }) => {
             </Button>
             <Button
               onClick={() => {
-                signIn("github", { callbackUrl: "/dashboard" });
+                signIn.social({
+                  provider: "github",
+                  callbackURL: "/dashboard",
+                });
               }}
               variant={"outline"}
               className="w-[49%] py-5"
