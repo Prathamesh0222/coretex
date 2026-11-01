@@ -43,7 +43,6 @@ export function handleError(error: unknown) {
     );
   }
 
-  // req.json() throws a SyntaxError on an empty or malformed body.
   if (error instanceof SyntaxError) {
     return sendErrorResponse(
       HTTP_STATUS.BAD_REQUEST,
