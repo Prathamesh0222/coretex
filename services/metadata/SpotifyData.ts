@@ -1,4 +1,5 @@
 import axios from "axios";
+import { ApiError } from "@/lib/errors";
 
 async function getSpotifyUserToken() {
   const clientId = process.env.SPOTIFY_CLIENT_ID;
@@ -27,7 +28,9 @@ export async function getSpotifyData(url: string) {
     ? "album"
     : "playlist";
 
-  if (!id) throw new Error("Invalid Spotify URL");
+  if (!id || !/^[A-Za-z0-9]+$/.test(id)) {
+    throw new ApiError(400, "Invalid Spotify URL");
+  }
 
   const token = await getSpotifyUserToken();
   try {
