@@ -19,7 +19,8 @@ import { Input } from "./ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "./ui/button";
 import { Github } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { useMounted } from "@/hooks/useMounted";
 import { useMutation } from "@tanstack/react-query";
 import axios from "axios";
 import { signIn, useSession } from "next-auth/react";
@@ -29,7 +30,7 @@ import { ThemeToggle } from "./ThemeToggle";
 import { CoretexLogo } from "./CortexLogo";
 
 export const Auth = ({ isSignup }: { isSignup: boolean }) => {
-  const [isMounted, setIsMounted] = useState(false);
+  const isMounted = useMounted();
   const router = useRouter();
   const session = useSession();
 
@@ -99,10 +100,6 @@ export const Auth = ({ isSignup }: { isSignup: boolean }) => {
       console.error("Signin Failed", error);
     },
   });
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
 
   if (!isMounted) return null;
 

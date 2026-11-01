@@ -1,26 +1,22 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { getToken } from "next-auth/jwt";
+import { getSessionCookie } from "better-auth/cookies";
 
-export async function middleware(request: NextRequest) {
-  const session = await getToken({
-    req: request,
-    secret: process.env.NEXTAUTH_SECRET,
-  });
+export function proxy(request: NextRequest) {
+  const hasSession = Boolean(getSessionCookie(request));
+  const { pathname } = request.nextUrl;
 
   const isAuthPage =
-    request.nextUrl.pathname.startsWith("/signup") ||
-    request.nextUrl.pathname.startsWith("/signin");
+    pathname.startsWith("/signup") || pathname.startsWith("/signin");
+  const isProtectedRoute = pathname.startsWith("/dashboard");
 
-  const isProtectedRoute = request.nextUrl.pathname.startsWith("/dashboard");
-
-  if (isAuthPage && session) {
+  if (isAuthPage && hasSession) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
-  if (isProtectedRoute && !session) {
+  if (isProtectedRoute && !hasSession) {
     const signInUrl = new URL("/signin", request.url);
-    signInUrl.searchParams.set("callbackUrl", request.nextUrl.pathname);
+    signInUrl.searchParams.set("callbackUrl", pathname);
     return NextResponse.redirect(signInUrl);
   }
 
