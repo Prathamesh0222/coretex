@@ -209,27 +209,7 @@
     transform: translate(-50%, -50%) scale(0.9);
     }
   }
-  --animate-orbit: orbit calc(var(--duration)*1s) linear infinite;
-  --animate-shine: shine var(--duration) infinite linear;
-  @keyframes orbit {
-  0% {
-    transform: rotate(calc(var(--angle) * 1deg)) translateY(calc(var(--radius) * 1px)) rotate(calc(var(--angle) * -1deg));
-    }
-  100% {
-    transform: rotate(calc(var(--angle) * 1deg + 360deg)) translateY(calc(var(--radius) * 1px)) rotate(calc((var(--angle) * -1deg) - 360deg));
-    }
-  }
-  @keyframes shine {
-  0% {
-    background-position: 0% 0%;
-    }
-  50% {
-    background-position: 100% 100%;
-    }
-  to {
-    background-position: 0% 0%;
-    }
-  }}
+}
 
 @layer base {
   * {
@@ -392,15 +372,6 @@
   .trace-node { animation: none; opacity: 0.45; }
 }
 
-@keyframes feature-ring {
-  0% { transform: scale(0.3); opacity: 0.7; }
-  100% { transform: scale(5); opacity: 0; }
-}
-
-@keyframes feature-shimmer {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
-}
 /* Compact note editor used in the Add dialog. */
 .note-editor .tiptap {
   padding: 0.625rem 0.75rem;
