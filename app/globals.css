@@ -4,25 +4,25 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.1884 0.0128 248.5103);
-  --card: oklch(0.9784 0.0011 197.1387);
-  --card-foreground: oklch(0.1884 0.0128 248.5103);
+  --background: oklch(0.965 0.004 250);
+  --foreground: oklch(0.2 0.01 250);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.01 250);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.1884 0.0128 248.5103);
-  --primary: oklch(0.6723 0.1606 244.9955);
+  --popover-foreground: oklch(0.2 0.01 250);
+  --primary: oklch(0.585 0.2 259);
   --primary-foreground: oklch(1 0 0);
   --secondary: oklch(0.1884 0.0128 248.5103);
   --secondary-foreground: oklch(1 0 0);
-  --muted: oklch(0.9222 0.0013 286.3737);
-  --muted-foreground: oklch(0.1884 0.0128 248.5103);
-  --accent: oklch(0.9392 0.0166 250.8453);
-  --accent-foreground: oklch(0.6723 0.1606 244.9955);
+  --muted: oklch(0.94 0.005 250);
+  --muted-foreground: oklch(0.5 0.012 250);
+  --accent: oklch(0.94 0.005 250);
+  --accent-foreground: oklch(0.2 0.01 250);
   --destructive: oklch(0.6188 0.2376 25.7658);
   --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.9317 0.0118 231.6594);
-  --input: oklch(0.9809 0.0025 228.7836);
-  --ring: oklch(0.6818 0.1584 243.354);
+  --border: oklch(0.9 0.006 250);
+  --input: oklch(0.9 0.006 250);
+  --ring: oklch(0.62 0.2 259);
   --chart-1: oklch(0.6723 0.1606 244.9955);
   --chart-2: oklch(0.6907 0.1554 160.3454);
   --chart-3: oklch(0.8214 0.16 82.5337);
@@ -36,10 +36,10 @@
   --sidebar-accent-foreground: oklch(0.6723 0.1606 244.9955);
   --sidebar-border: oklch(0.9271 0.0101 238.5177);
   --sidebar-ring: oklch(0.6818 0.1584 243.354);
-  --font-sans: Open Sans, sans-serif;
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: Menlo, monospace;
-  --radius: 1.3rem;
+  --radius: 0.75rem;
   --shadow-x: 0px;
   --shadow-y: 2px;
   --shadow-blur: 0px;
@@ -64,25 +64,25 @@
 }
 
 .dark {
-  --background: oklch(0 0 0);
+  --background: oklch(0.155 0.005 260);
   --foreground: oklch(0.9328 0.0025 228.7857);
-  --card: oklch(0.2097 0.008 274.5332);
-  --card-foreground: oklch(0.8853 0 0);
-  --popover: oklch(0 0 0);
+  --card: oklch(0.2 0.006 260);
+  --card-foreground: oklch(0.93 0.003 260);
+  --popover: oklch(0.225 0.006 260);
   --popover-foreground: oklch(0.9328 0.0025 228.7857);
-  --primary: oklch(0.6692 0.1607 245.011);
+  --primary: oklch(0.62 0.2 259);
   --primary-foreground: oklch(1 0 0);
   --secondary: oklch(0.9622 0.0035 219.5331);
   --secondary-foreground: oklch(0.1884 0.0128 248.5103);
-  --muted: oklch(0.209 0 0);
-  --muted-foreground: oklch(0.5637 0.0078 247.9662);
-  --accent: oklch(0.1928 0.0331 242.5459);
-  --accent-foreground: oklch(0.6692 0.1607 245.011);
+  --muted: oklch(0.245 0.006 260);
+  --muted-foreground: oklch(0.69 0.01 260);
+  --accent: oklch(0.265 0.007 260);
+  --accent-foreground: oklch(0.96 0.003 260);
   --destructive: oklch(0.6188 0.2376 25.7658);
   --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.2674 0.0047 248.0045);
-  --input: oklch(0.302 0.0288 244.8244);
-  --ring: oklch(0.6818 0.1584 243.354);
+  --border: oklch(0.3 0.008 260);
+  --input: oklch(0.32 0.008 260);
+  --ring: oklch(0.62 0.2 259);
   --chart-1: oklch(0.6723 0.1606 244.9955);
   --chart-2: oklch(0.6907 0.1554 160.3454);
   --chart-3: oklch(0.8214 0.16 82.5337);
@@ -96,10 +96,10 @@
   --sidebar-accent-foreground: oklch(0.6692 0.1607 245.011);
   --sidebar-border: oklch(0.3795 0.022 240.5943);
   --sidebar-ring: oklch(0.6818 0.1584 243.354);
-  --font-sans: Open Sans, sans-serif;
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: Menlo, monospace;
-  --radius: 1.3rem;
+  --radius: 0.75rem;
   --shadow-x: 0px;
   --shadow-y: 2px;
   --shadow-blur: 0px;
@@ -172,7 +172,64 @@
   --shadow-lg: var(--shadow-lg);
   --shadow-xl: var(--shadow-xl);
   --shadow-2xl: var(--shadow-2xl);
-}
+  --animate-marquee: marquee var(--duration) infinite linear;
+  --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
+  --animate-blink-cursor: blink-cursor 1.2s step-end infinite;
+  @keyframes marquee {
+  from {
+    transform: translateX(0);
+    }
+  to {
+    transform: translateX(calc(-100% - var(--gap)));
+    }
+  }
+  @keyframes marquee-vertical {
+  from {
+    transform: translateY(0);
+    }
+  to {
+    transform: translateY(calc(-100% - var(--gap)));
+    }
+  }
+  @keyframes blink-cursor {
+  0%, 49% {
+    opacity: 1;
+    }
+  50%, 100% {
+    opacity: 0;
+    }
+  }
+  --animate-ripple: ripple var(--duration,2s) ease calc(var(--i, 0)*.2s) infinite
+;
+  @keyframes ripple {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+    }
+  50% {
+    transform: translate(-50%, -50%) scale(0.9);
+    }
+  }
+  --animate-orbit: orbit calc(var(--duration)*1s) linear infinite;
+  --animate-shine: shine var(--duration) infinite linear;
+  @keyframes orbit {
+  0% {
+    transform: rotate(calc(var(--angle) * 1deg)) translateY(calc(var(--radius) * 1px)) rotate(calc(var(--angle) * -1deg));
+    }
+  100% {
+    transform: rotate(calc(var(--angle) * 1deg + 360deg)) translateY(calc(var(--radius) * 1px)) rotate(calc((var(--angle) * -1deg) - 360deg));
+    }
+  }
+  @keyframes shine {
+  0% {
+    background-position: 0% 0%;
+    }
+  50% {
+    background-position: 100% 100%;
+    }
+  to {
+    background-position: 0% 0%;
+    }
+  }}
 
 @layer base {
   * {
@@ -285,10 +342,151 @@
   margin: 1.5rem 0;
 }
 
-.hero-bg {
-  background-image: url("https://res.cloudinary.com/ddsyzx9hf/image/upload/f_auto,q_auto/v1765025590/Second_Brain-Light_h73fmy.jpg");
+.trace-pulse {
+  stroke-dasharray: 14 86;
+  stroke-dashoffset: 14;
+  animation: trace-pulse 4.8s linear infinite;
 }
 
-.dark .hero-bg {
-  background-image: url("https://res.cloudinary.com/ddsyzx9hf/image/upload/f_auto,q_auto/v1765025590/Second_Brain_Dark_vzmpm0.jpg");
+.trace-glow {
+  filter: blur(3px);
+}
+
+@keyframes trace-pulse {
+  0% { stroke-dashoffset: 14; opacity: 0; }
+  8% { opacity: 1; }
+  66% { opacity: 1; }
+  72%, 100% { stroke-dashoffset: -100; opacity: 0; }
+}
+
+.trace-arrive {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: trace-arrive 4.8s ease-out infinite;
+}
+
+@keyframes trace-arrive {
+  0%, 62% { opacity: 0; transform: scale(0.5); }
+  68% { opacity: 1; transform: scale(1.2); }
+  80%, 100% { opacity: 0; transform: scale(3); }
+}
+
+.trace-node {
+  opacity: 0;
+  box-shadow: 0 0 0 1px rgb(59 130 246 / 0.6), 0 0 14px rgb(59 130 246 / 0.35);
+  animation: trace-node 4.8s ease-out infinite;
+}
+
+@keyframes trace-node {
+  0% { opacity: 0; }
+  4% { opacity: 1; }
+  22%, 100% { opacity: 0; }
+}
+
+/* Reduced motion: no travelling pulse, but keep a static glow where each wire
+   meets the card and a faint blue ring on the source nodes. */
+@media (prefers-reduced-motion: reduce) {
+  .trace-pulse { animation: none; opacity: 0; }
+  .trace-arrive { animation: none; opacity: 0.9; transform: none; filter: drop-shadow(0 0 4px rgb(59 130 246)); }
+  .trace-node { animation: none; opacity: 0.45; }
+}
+
+@keyframes feature-ring {
+  0% { transform: scale(0.3); opacity: 0.7; }
+  100% { transform: scale(5); opacity: 0; }
+}
+
+@keyframes feature-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+/* Compact note editor used in the Add dialog. */
+.note-editor .tiptap {
+  padding: 0.625rem 0.75rem;
+  min-height: 9rem;
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+.note-editor .tiptap p {
+  margin: 0 0 0.375rem;
+}
+
+.note-editor .tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--muted-foreground);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+.note-editor .tiptap ul {
+  list-style: disc;
+}
+
+.note-editor .tiptap ol {
+  list-style: decimal;
+}
+
+.note-editor .tiptap ul,
+.note-editor .tiptap ol {
+  margin: 0.375rem 0;
+  padding: 0 0 0 1.125rem;
+}
+
+.note-editor .tiptap h1,
+.note-editor .tiptap h2,
+.note-editor .tiptap h3 {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+/* Read-only note rendering (detail view) has no editor chrome. */
+.note-viewer .tiptap {
+  padding: 0;
+  min-height: 0;
+}
+
+/* Embedded tweet inside a dashboard card: flat, compact, no chrome. */
+.tweet-compact .react-tweet-theme {
+  --tweet-container-margin: 0;
+  --tweet-border: 0;
+  --tweet-bg-color: transparent;
+  --tweet-bg-color-hover: transparent;
+  --tweet-body-font-size: 0.8125rem;
+  --tweet-body-line-height: 1.4;
+  --tweet-header-font-size: 0.8125rem;
+  --tweet-header-line-height: 1.2;
+  --tweet-info-font-size: 0.75rem;
+  max-width: none;
+  min-width: 0;
+}
+
+/* Flat tweet: sits directly on the dialog surface (detail view, Add preview). */
+.tweet-flat .react-tweet-theme {
+  --tweet-container-margin: 0;
+  --tweet-border: 0;
+  --tweet-bg-color: transparent;
+  --tweet-bg-color-hover: transparent;
+  --tweet-body-font-size: 0.9375rem;
+  --tweet-body-line-height: 1.45;
+  --tweet-header-font-size: 0.875rem;
+  --tweet-info-font-size: 0.75rem;
+  max-width: none;
+  min-width: 0;
+}
+
+/* The X logo would sit right next to the dialog's close button. */
+.tweet-flat [class*="tweet-header-module"][class*="__brand"] {
+  display: none;
+}
+
+/* The actions row (like / reply / copy link) is dead weight in a preview. */
+.tweet-compact [class*="tweet-actions-module"][class*="__actions"],
+.tweet-compact [class*="tweet-replies-module"][class*="__replies"],
+.tweet-flat [class*="tweet-actions-module"][class*="__actions"],
+.tweet-flat [class*="tweet-replies-module"][class*="__replies"] {
+  display: none;
 }

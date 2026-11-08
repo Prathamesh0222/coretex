@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { CustomProvider } from "../providers/CustomProvider";
 import { Toaster } from "@/components/ui/sonner";
-import { Manrope } from "next/font/google";
+import { Outfit } from "next/font/google";
 
-const manrope = Manrope({
+const outfit = Outfit({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-manrope",
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-outfit",
 });
 
 export const metadata: Metadata = {
@@ -23,7 +23,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${manrope.className} antialiased`}
+        className={`${outfit.className} font-sans antialiased`}
         suppressHydrationWarning
       >
         <CustomProvider>{children}</CustomProvider>
