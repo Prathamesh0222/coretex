@@ -15,8 +15,15 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--normal-bg": "var(--popover)",
           "--normal-text": "var(--popover-foreground)",
           "--normal-border": "var(--border)",
+          "--border-radius": "0.75rem",
         } as React.CSSProperties
       }
+      toastOptions={{
+        classNames: {
+          toast: "!text-xs !shadow-lg",
+          description: "!text-[11px]",
+        },
+      }}
       {...props}
     />
   )
