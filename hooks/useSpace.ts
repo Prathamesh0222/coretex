@@ -8,13 +8,23 @@ import {
   Space,
 } from "@/types/space-type";
 import { queryClient } from "@/providers/CustomProvider";
+import { apiErrorMessage } from "@/hooks/useContent";
 
-export const useSpaces = () => {
+const refresh = () => {
+  queryClient.invalidateQueries({ queryKey: ["spaces"] });
+  queryClient.invalidateQueries({ queryKey: ["items"] });
+};
+
+export const useSpaces = (enabled = true) => {
   return useQuery<Space[]>({
     queryKey: ["spaces"],
+    enabled,
     queryFn: async () => {
-      const response = await axios.get("/api/space");
-      return response.data;
+      const response = await axios.get<Space[]>("/api/spaces");
+      return [...response.data].sort(
+        (a, b) =>
+          new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+      );
     },
   });
 };
@@ -22,56 +32,54 @@ export const useSpaces = () => {
 export const useCreateSpace = () => {
   return useMutation({
     mutationFn: async (data: CreateSpaceData) => {
-      const response = await axios.post("/api/space", data);
+      const response = await axios.post("/api/spaces", {
+        name: data.name,
+        ...(data.description ? { description: data.description } : {}),
+      });
       return response.data;
     },
     onSuccess: () => {
-      toast.success("Space created successfully");
-      queryClient.invalidateQueries({ queryKey: ["spaces"] });
+      toast.success("Space created");
+      refresh();
     },
     onError: (error) => {
-      console.error(error);
-      toast.error("Failed to create space");
+      toast.error(apiErrorMessage(error, "Failed to create space"));
     },
   });
 };
 
 export const useAddToSpace = () => {
   return useMutation({
-    mutationFn: async (data: AddToSpaceData) => {
-      const response = await axios.patch("/api/space", {
-        spaceId: data.spaceId,
-        contentIds: data.contentIds || [],
-        notesIds: data.notesIds || [],
+    mutationFn: async ({ spaceId, itemIds }: AddToSpaceData) => {
+      const response = await axios.post(`/api/spaces/${spaceId}/items`, {
+        itemIds,
       });
       return response.data;
     },
     onSuccess: () => {
-      toast.success("Added to space successfully");
-      queryClient.invalidateQueries({ queryKey: ["spaces"] });
-      queryClient.invalidateQueries({ queryKey: ["content"] });
+      toast.success("Added to space");
+      refresh();
     },
     onError: (error) => {
-      console.error(error);
-      toast.error("Failed to add to space");
+      toast.error(apiErrorMessage(error, "Failed to add to space"));
     },
   });
 };
 
 export const useRemoveFromSpace = () => {
   return useMutation({
-    mutationFn: async (data: RemoveFromSpaceData) => {
-      const response = await axios.patch("/api/space/remove", data);
+    mutationFn: async ({ spaceId, itemIds }: RemoveFromSpaceData) => {
+      const response = await axios.delete(`/api/spaces/${spaceId}/items`, {
+        data: { itemIds },
+      });
       return response.data;
     },
     onSuccess: () => {
-      toast.success("Removed from space successfully");
-      queryClient.invalidateQueries({ queryKey: ["spaces"] });
-      queryClient.invalidateQueries({ queryKey: ["content"] });
+      toast.success("Removed from space");
+      refresh();
     },
     onError: (error) => {
-      console.error(error);
-      toast.error("Failed to remove from space");
+      toast.error(apiErrorMessage(error, "Failed to remove from space"));
     },
   });
 };
@@ -79,18 +87,15 @@ export const useRemoveFromSpace = () => {
 export const useDeleteSpace = () => {
   return useMutation({
     mutationFn: async (spaceId: string) => {
-      const response = await axios.delete("/api/space", {
-        data: { spaceId },
-      });
+      const response = await axios.delete(`/api/spaces/${spaceId}`);
       return response.data;
     },
     onSuccess: () => {
-      toast.success("Space deleted successfully");
-      queryClient.invalidateQueries({ queryKey: ["spaces"] });
+      toast.success("Space deleted");
+      refresh();
     },
     onError: (error) => {
-      console.error(error);
-      toast.error("Failed to delete space");
+      toast.error(apiErrorMessage(error, "Failed to delete space"));
     },
   });
 };
