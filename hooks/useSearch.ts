@@ -20,7 +20,6 @@ export function useSearch({
   const text = query.trim().slice(0, MAX_QUERY_LENGTH);
   const debounced = useDebouncedValue(text);
   const enabled = text.length >= MIN_QUERY_LENGTH;
-  // Still typing: anything we have belongs to the previous text.
   const settled = debounced === text;
 
   const search = useQuery({
