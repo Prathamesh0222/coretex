@@ -8,6 +8,9 @@ const MAX_RESULTS = 10;
 
 const MIN_SIMILARITY = 0.61;
 
+const MIN_ITEM_SIMILARITY = 0.77;
+const MAX_RELATED = 3;
+
 export type SearchMatch = { id: string; similarity: number };
 
 const toVector = (values: number[]) => `[${values.join(",")}]`;
@@ -103,4 +106,23 @@ export async function searchItems(
   `;
 
   return matches.filter((match) => match.similarity >= MIN_SIMILARITY);
+}
+
+export async function relatedItems(
+  userId: string,
+  itemId: string,
+): Promise<SearchMatch[]> {
+  const matches = await prisma.$queryRaw<SearchMatch[]>`
+    SELECT i."id", 1 - (e."embedding" <=> source."embedding") AS similarity
+    FROM "itemEmbedding" source
+    JOIN "item" own ON own."id" = source."itemId"
+    JOIN "itemEmbedding" e
+      ON e."itemId" <> source."itemId" AND e."model" = source."model"
+    JOIN "item" i ON i."id" = e."itemId" AND i."userId" = own."userId"
+    WHERE source."itemId" = ${itemId} AND own."userId" = ${userId}::uuid
+    ORDER BY e."embedding" <=> source."embedding"
+    LIMIT ${MAX_RELATED}
+  `;
+
+  return matches.filter((match) => match.similarity >= MIN_ITEM_SIMILARITY);
 }
