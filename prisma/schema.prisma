@@ -19,6 +19,7 @@ model User {
   items         Item[]
   tags          Tag[]
   spaces        Space[]
+  groups        Group[]
   shareLinks    ShareLink[]
 
   @@unique([email])
@@ -84,8 +85,8 @@ model RateLimit {
 }
 
 model Item {
-  id        String      @id @default(uuid())
-  userId    String      @db.Uuid
+  id        String         @id @default(uuid())
+  userId    String         @db.Uuid
   type      ItemType
   title     String
   url       String?
@@ -93,16 +94,43 @@ model Item {
   text      String?
   summary   String?
   metadata  Json?
-  createdAt DateTime    @default(now())
-  updatedAt DateTime    @updatedAt
-  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  groupId   String?
+  group     Group?         @relation(fields: [groupId], references: [id], onDelete: SetNull)
   tags      ItemTag[]
   spaces    SpaceItem[]
+  embedding ItemEmbedding?
 
   @@unique([userId, url])
+  @@index([groupId])
   @@index([userId, createdAt(sort: Desc)])
   @@index([userId, type])
   @@map("item")
+}
+
+model ItemEmbedding {
+  itemId      String                     @id
+  embedding   Unsupported("vector(768)")
+  model       String
+  contentHash String
+  updatedAt   DateTime                   @default(now())
+  item        Item                       @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@map("itemEmbedding")
+}
+
+model Group {
+  id        String   @id @default(uuid())
+  userId    String   @db.Uuid
+  name      String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     Item[]
+
+  @@index([userId])
+  @@map("itemGroup")
 }
 
 model Tag {
