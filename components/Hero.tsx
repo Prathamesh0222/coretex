@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Button } from "./ui/button";
 import { ArrowRight } from "lucide-react";
 import { LandingImages } from "./LandingImages";
@@ -22,8 +23,13 @@ export const Hero = () => {
             Coretex lets you save videos, tweets, playlist <br /> and notes in
             one place and keeping your ideas <br /> organized and accessible.
           </p>
-          <Button className="rounded-full font-medium hover:scale-105 transition-transform duration-300 cursor-pointer">
-            Get Started <ArrowRight size={16} className="ml-2" />
+          <Button
+            asChild
+            className="rounded-full font-medium hover:scale-105 transition-transform duration-300 cursor-pointer"
+          >
+            <Link href="/signup">
+              Get Started <ArrowRight size={16} className="ml-2" />
+            </Link>
           </Button>
         </motion.div>
         <LandingImages />

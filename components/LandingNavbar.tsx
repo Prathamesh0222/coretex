@@ -5,6 +5,7 @@ import { LogoMark } from "./CortexLogo";
 import { Button } from "./ui/button";
 import { useTheme } from "next-themes";
 import { useMounted } from "@/hooks/useMounted";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
@@ -79,7 +80,7 @@ export const LandingNavbar = () => {
           transition={{ duration: 0.3, ease: "easeInOut" }}
           className="flex justify-between items-center w-full"
         >
-          <div className="flex gap-3 items-center group cursor-pointer">
+          <Link href="/" className="flex gap-3 items-center group">
             <LogoMark
               size={38}
               className="group-hover:shadow-blue-500/50 group-hover:scale-105"
@@ -87,7 +88,7 @@ export const LandingNavbar = () => {
             <h1 className="text-base font-semibold tracking-tight">
               Core<span className="text-blue-500">tex</span>
             </h1>
-          </div>
+          </Link>
           <div className="gap-2 md:gap-0 md:space-x-4 items-center flex">
             <Button variant={"ghost"} onClick={() => handleTheme()}>
               {theme === "dark" ? <Sun /> : <Moon />}

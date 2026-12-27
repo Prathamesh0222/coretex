@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Button } from "./ui/button";
 import { Ripple } from "./ui/ripple";
@@ -32,8 +33,13 @@ export const LandingCTA = () => {
         </p>
 
         <div className="relative z-10 flex flex-col md:flex-row items-center justify-center gap-4">
-          <Button className="h-9 cursor-pointer rounded-full font-semibold">
-            Start Building <ArrowRight className="ml-2 w-4 h-4" />
+          <Button
+            asChild
+            className="h-9 cursor-pointer rounded-full font-semibold"
+          >
+            <Link href="/signup">
+              Start Building <ArrowRight className="ml-2 w-4 h-4" />
+            </Link>
           </Button>
         </div>
       </div>

@@ -1,57 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { Globe } from "lucide-react";
 import { TwitterEmbed } from "@/components/TwitterEmbed";
-import { getHostname, getSpotifyEmbedUrl, getYoutubeId } from "@/lib/item-meta";
+import { getSpotifyEmbedUrl, getYoutubeId } from "@/lib/item-meta";
 import type { ItemType } from "@/types/content-type";
 
-const PageLink = ({
-  url,
-  image,
-  large,
-}: {
-  url: string;
-  image?: string | null;
-  large: boolean;
-}) => {
-  const [imageFailed, setImageFailed] = useState(false);
-  const host = getHostname(url);
-  const showImage = !!image && !imageFailed;
-
-  if (large) {
-    if (!showImage) return null;
-    return (
-      <img
-        src={image}
-        alt=""
-        referrerPolicy="no-referrer"
-        onError={() => setImageFailed(true)}
-        className="aspect-video w-full bg-muted object-cover"
-      />
-    );
-  }
-
-  if (!host) return null;
+const PageImage = ({ src }: { src: string }) => {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
   return (
-    <div className="overflow-hidden rounded-lg border bg-muted/30">
-      {showImage && (
-        <img
-          src={image}
-          alt=""
-          referrerPolicy="no-referrer"
-          onError={() => setImageFailed(true)}
-          className="aspect-video max-h-44 w-full object-cover"
-        />
-      )}
-      <div className="flex items-center gap-2 px-3 py-2">
-        <Globe className="size-3.5 shrink-0 text-muted-foreground" />
-        <div className="min-w-0">
-          <p className="truncate text-xs font-medium">{host}</p>
-          <p className="truncate text-[11px] text-muted-foreground">{url}</p>
-        </div>
-      </div>
-    </div>
+    <img
+      src={src}
+      alt=""
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+      className="aspect-video w-full bg-muted object-cover"
+    />
   );
 };
 
@@ -120,5 +84,5 @@ export const LinkPreview = ({
     );
   }
 
-  return <PageLink key={url} url={url} image={image} large={large} />;
+  return image ? <PageImage key={image} src={image} /> : null;
 };

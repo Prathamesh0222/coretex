@@ -13,19 +13,30 @@ import { cn } from "@/lib/utils";
 
 export type NotesDoc = { json: Record<string, unknown>; text: string };
 
+export function docFromText(text: string): NotesDoc["json"] {
+  return {
+    type: "doc",
+    content: text
+      .trim()
+      .split(/(?:\r?\n){1,2}/)
+      .map((line) => ({
+        type: "paragraph",
+        ...(line ? { content: [{ type: "text", text: line }] } : {}),
+      })),
+  };
+}
+
 export const NotesEditor = ({
+  content,
   onChange,
-  initialContent,
-  initialText,
 }: {
+  content: NotesDoc["json"];
   onChange: (doc: NotesDoc) => void;
-  initialContent?: Record<string, unknown> | null;
-  initialText?: string | null;
 }) => {
-  const hasDoc = !!initialContent && Object.keys(initialContent).length > 0;
   const editor = useEditor({
     extensions: [StarterKit],
-    content: hasDoc ? initialContent : initialText || undefined,
+    content,
+    autofocus: "end",
     immediatelyRender: false,
     editorProps: {
       attributes: {
@@ -42,10 +53,14 @@ export const NotesEditor = ({
   });
 
   if (!editor) {
-    return (
-      <div className="h-52 rounded-lg border border-input bg-background" />
-    );
+    return <div className="h-52" />;
   }
+
+  const { doc } = editor.state;
+  const isBlank =
+    doc.childCount === 1 &&
+    doc.firstChild?.type.name === "paragraph" &&
+    doc.firstChild.content.size === 0;
 
   const tools: {
     icon: LucideIcon;
@@ -92,8 +107,9 @@ export const NotesEditor = ({
   ];
 
   return (
-    <div className="note-editor overflow-hidden rounded-lg border border-input bg-background transition-colors focus-within:border-primary/60">
-      <div className="flex items-center gap-0.5 border-b bg-muted/30 px-1.5 py-1">
+    <div className="note-editor" data-blank={isBlank}>
+      <EditorContent editor={editor} className="max-h-64 overflow-y-auto" />
+      <div className="flex items-center gap-0.5 px-1.5 pb-1.5">
         {tools.map(({ icon: Icon, label, active, run }) => (
           <button
             key={label}
@@ -111,7 +127,6 @@ export const NotesEditor = ({
           </button>
         ))}
       </div>
-      <EditorContent editor={editor} className="max-h-64 overflow-y-auto" />
     </div>
   );
 };

@@ -95,24 +95,9 @@ export const LandingFooter = () => {
             </div>
           </div>
           <div className="border-t border-border/50 pt-6">
-            <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-              <p className="text-center md:text-left">
-                © {new Date().getFullYear()} Coretex. All rights reserved.
-              </p>
-              <div className="flex items-center gap-4">
-                <button className="hover:text-foreground transition-colors duration-200">
-                  Privacy
-                </button>
-                <span className="text-border">•</span>
-                <button className="hover:text-foreground transition-colors duration-200">
-                  Terms
-                </button>
-                <span className="text-border">•</span>
-                <button className="hover:text-foreground transition-colors duration-200">
-                  Cookies
-                </button>
-              </div>
-            </div>
+            <p className="text-center text-xs text-muted-foreground md:text-left">
+              © {new Date().getFullYear()} Coretex. All rights reserved.
+            </p>
           </div>
         </div>
       </div>
