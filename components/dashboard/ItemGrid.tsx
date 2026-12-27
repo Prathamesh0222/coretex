@@ -103,9 +103,6 @@ export const ItemGrid = ({
   readOnly?: boolean;
 }) => {
   const entries = groupItems(items, flat || !onOpenStack);
-  const stackIds = entries.flatMap((entry) =>
-    entry.kind === "stack" ? [entry.id] : [],
-  );
 
   return (
     <div className={GRID}>
@@ -115,7 +112,6 @@ export const ItemGrid = ({
             key={`stack-${entry.id}`}
             name={entry.name}
             items={entry.items}
-            index={stackIds.indexOf(entry.id) + 1}
             onOpen={() => onOpenStack?.(entry.id)}
           />
         ) : (

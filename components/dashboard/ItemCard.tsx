@@ -2,8 +2,9 @@
 
 import { useState, type ReactNode } from "react";
 import { motion } from "motion/react";
-import { ArrowUpRight, Newspaper, Pencil, Play } from "lucide-react";
+import { ArrowUpRight, Pencil, Play } from "lucide-react";
 import { AddToSpaceDropdown } from "@/components/AddToSpaceDropdown";
+import { LinkCover } from "@/components/LinkCover";
 import { TweetCardPreview } from "@/components/TwitterEmbed";
 import { assertNever } from "@/lib/assert-never";
 import {
@@ -18,7 +19,7 @@ import { cn } from "@/lib/utils";
 import { FOLDER_FILL, FOLDER_SHELL, FOLDER_SPRING } from "./folder-geometry";
 import type { Item } from "@/types/content-type";
 
-const SLOT = "relative aspect-[16/10] w-full overflow-hidden bg-neutral-800";
+const SLOT = "relative aspect-[16/10] w-full overflow-hidden bg-muted dark:bg-neutral-800";
 
 function TextSlot({
   eyebrow,
@@ -32,59 +33,48 @@ function TextSlot({
   const short = !!text && text.trim().length < 90;
 
   return (
-    <div className={`${SLOT} flex flex-col bg-neutral-800 p-3.5`}>
+    <div className={`${SLOT} flex flex-col p-3.5`}>
       {eyebrow && (
-        <p className="mb-1.5 truncate text-[10px] font-medium tracking-wider text-white/45 uppercase">
+        <p className="mb-1.5 truncate text-[10px] font-medium tracking-wider text-muted-foreground uppercase dark:text-white/45">
           {eyebrow}
         </p>
       )}
       {text ? (
         <p
           className={cn(
-            "whitespace-pre-line text-white/90",
+            "whitespace-pre-line text-foreground dark:text-white/90",
             short
-              ? "line-clamp-4 text-[14px] font-medium leading-snug"
+              ? "mt-auto line-clamp-4 text-[15px] font-medium leading-snug"
               : tweet
                 ? "line-clamp-5 text-xs leading-relaxed"
-                : "line-clamp-6 text-xs leading-relaxed text-white/65",
+                : "line-clamp-6 text-xs leading-relaxed text-foreground/75 dark:text-white/65",
           )}
         >
           {text}
         </p>
       ) : (
-        <p className="text-xs text-white/35">No preview</p>
+        <p className="text-xs text-muted-foreground dark:text-white/55">Empty note</p>
       )}
     </div>
   );
 }
 
-function ArticlePlaceholder({ host }: { host: string | null }) {
+function LinkFallback({ item }: { item: Item }) {
+  if (!item.summary) {
+    return (
+      <LinkCover
+        type={item.type}
+        url={item.url}
+        siteName={item.metadata?.siteName}
+        className={SLOT}
+      />
+    );
+  }
   return (
-    <div
-      className={`${SLOT} flex flex-col items-center justify-center gap-3 bg-neutral-800 px-4`}
-    >
-      <span className="flex size-11 items-center justify-center rounded-2xl bg-white/10 text-sky-300">
-        <Newspaper className="size-5" />
-      </span>
-      <div className="flex max-w-full flex-col items-center gap-1 text-center">
-        <p className="text-[11px] font-medium tracking-wide text-white/80 uppercase">
-          Article
-        </p>
-        {host ? (
-          <p className="max-w-full truncate text-[10px] text-white/45">
-            {host}
-          </p>
-        ) : (
-          <div
-            aria-hidden
-            className="mt-0.5 flex w-28 flex-col items-center gap-1"
-          >
-            <span className="h-1 w-full rounded-full bg-white/15" />
-            <span className="h-1 w-4/5 rounded-full bg-white/10" />
-          </div>
-        )}
-      </div>
-    </div>
+    <TextSlot
+      eyebrow={item.metadata?.siteName ?? getHostname(item.url)}
+      text={item.summary}
+    />
   );
 }
 
@@ -102,9 +92,7 @@ function Preview({ item }: { item: Item }) {
         return (
           <LinkPreview
             item={item}
-            fallback={
-              <TextSlot eyebrow={getHostname(item.url)} text={item.summary} />
-            }
+            fallback={<LinkFallback item={item} />}
           />
         );
       }
@@ -131,9 +119,7 @@ function Preview({ item }: { item: Item }) {
         return (
           <LinkPreview
             item={item}
-            fallback={
-              <TextSlot eyebrow={getHostname(item.url)} text={item.summary} />
-            }
+            fallback={<LinkFallback item={item} />}
           />
         );
       }
@@ -172,23 +158,9 @@ function Preview({ item }: { item: Item }) {
       return <TextSlot text={item.text} />;
 
     case "ARTICLE":
-      return (
-        <LinkPreview
-          item={item}
-          fallback={<ArticlePlaceholder host={getHostname(item.url)} />}
-        />
-      );
-
     case "GITHUB":
     case "OTHER":
-      return (
-        <LinkPreview
-          item={item}
-          fallback={
-            <TextSlot eyebrow={getHostname(item.url)} text={item.summary} />
-          }
-        />
-      );
+      return <LinkPreview item={item} fallback={<LinkFallback item={item} />} />;
 
     default:
       return assertNever(item.type);
@@ -241,7 +213,7 @@ export const ItemCard = ({
   const subtitle = itemSubtitle(item);
 
   const iconButton =
-    "flex size-6 items-center justify-center rounded-md text-white/50 outline-none transition-colors hover:bg-white/10 hover:text-white focus-visible:ring-2 focus-visible:ring-white/40";
+    "flex size-6 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring dark:text-white/50 dark:hover:bg-white/10 dark:hover:text-white dark:focus-visible:ring-white/40";
 
   return (
     <motion.div layout className="relative h-full" transition={FOLDER_SPRING}>
@@ -256,8 +228,8 @@ export const ItemCard = ({
       >
         <Preview item={item} />
 
-        <div className="flex flex-1 flex-col px-[9%] pb-[8%] pt-3 font-mono text-white">
-          <p className="line-clamp-1 text-[9px] leading-snug tracking-wider text-white/45">
+        <div className="flex flex-1 flex-col px-[9%] pb-[8%] pt-3 font-mono text-foreground dark:text-white">
+          <p className="line-clamp-1 text-[9px] leading-snug tracking-wider text-muted-foreground dark:text-white/45">
             {subtitle}
           </p>
 

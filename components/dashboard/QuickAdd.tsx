@@ -5,14 +5,24 @@ import { CornerDownLeft, LoaderCircle, Link2 } from "lucide-react";
 import { toast } from "sonner";
 import { apiErrorMessage, useCreateItem } from "@/hooks/useContent";
 import { enrichLink } from "@/lib/enrich-link";
-import { detectItemType, getHostname, normalizeUrl } from "@/lib/item-meta";
+import {
+  detectItemType,
+  getHostname,
+  getLinkProblem,
+  isPrivateLink,
+  normalizeUrl,
+} from "@/lib/item-meta";
 import type { Item } from "@/types/content-type";
 
 export const QuickAdd = ({
   spaceId,
+  onView,
+  onNote,
   onCreated,
 }: {
   spaceId?: string | null;
+  onView: (item: Item) => void;
+  onNote: (text: string) => void;
   onCreated?: (item: Item, needsTitle: boolean) => void;
 }) => {
   const createItem = useCreateItem();
@@ -21,9 +31,14 @@ export const QuickAdd = ({
 
   const save = async () => {
     if (!value.trim()) return;
+    if (isPrivateLink(value)) {
+      toast.error(getLinkProblem(value));
+      return;
+    }
     const url = normalizeUrl(value);
     if (!url) {
-      toast.error("That doesn't look like a link");
+      setValue("");
+      onNote(value.trim());
       return;
     }
 
@@ -54,7 +69,9 @@ export const QuickAdd = ({
           : {}),
       });
       setValue("");
-      toast.success("Saved to your brain");
+      toast.success("Saved to your brain", {
+        action: { label: "View", onClick: () => onView(created) },
+      });
       onCreated?.(created, data.needsTitle);
     } catch (error) {
       toast.error(apiErrorMessage(error, "Failed to save link"));
@@ -75,14 +92,20 @@ export const QuickAdd = ({
       <input
         value={value}
         onChange={(e) => setValue(e.target.value)}
+        onPaste={(e) => {
+          const text = e.clipboardData.getData("text").trim();
+          if (!text.includes("\n")) return;
+          e.preventDefault();
+          onNote(text);
+        }}
         disabled={busy}
         placeholder={
           spaceId
-            ? "Paste a link to add it to this space"
-            : "Paste a link to save it"
+            ? "Paste a link or write a note for this space"
+            : "Paste a link or write a note"
         }
         title="We read each page's title and image. YouTube, Twitter and Spotify also get AI tags."
-        aria-label="Paste a link to save"
+        aria-label="Paste a link or write a note"
         className="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-muted-foreground"
       />
       {busy ? (
@@ -91,7 +114,7 @@ export const QuickAdd = ({
         value.trim() && (
           <button
             type="submit"
-            aria-label="Save link"
+            aria-label="Save"
             className="flex h-6 items-center gap-1 rounded-md bg-primary px-2 text-[11px] font-medium text-primary-foreground"
           >
             Save

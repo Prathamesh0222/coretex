@@ -12,7 +12,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { ItemDialog } from "@/components/CreateContent";
+import { ItemDialog } from "@/components/item-form/ItemDialog";
 import { useContent } from "@/hooks/useContent";
 import { useDashboardFilters } from "@/hooks/useDashboardFilters";
 import { useSearch } from "@/hooks/useSearch";
@@ -21,6 +21,7 @@ import {
   CATEGORIES,
   CategoryKey,
   matchesSearch,
+  topTags,
   typesInCategory,
 } from "@/lib/item-meta";
 import { FilterRow } from "./FilterRow";
@@ -32,6 +33,7 @@ import {
 } from "./ItemGrid";
 import { ItemDetail } from "./ItemDetail";
 import { QuickAdd } from "./QuickAdd";
+import { Rediscover } from "./Rediscover";
 import { RelatedItems } from "./RelatedItems";
 import { StackDialog } from "./StackDialog";
 import { TopBar } from "./TopBar";
@@ -50,6 +52,8 @@ export const DashboardView = () => {
   const [viewOpen, setViewOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editOpen, setEditOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
+  const [addText, setAddText] = useState("");
   const [returnToId, setReturnToId] = useState<string | null>(null);
   const viewing = items?.find((item) => item.id === viewingId) ?? null;
   const editing = items?.find((item) => item.id === editingId) ?? null;
@@ -83,6 +87,11 @@ export const DashboardView = () => {
       setReturnToStack(false);
       setStackOpen(true);
     }
+  };
+
+  const openAdd = (text = "") => {
+    setAddText(text);
+    setAddOpen(true);
   };
 
   const openEdit = (item: { id: string }, fromDetail = false) => {
@@ -129,6 +138,8 @@ export const DashboardView = () => {
     });
   }, [items, visible, search.matches]);
 
+  const suggestions = useMemo(() => topTags(items ?? [], 5), [items]);
+
   const isFiltered = category !== "all" || !!spaceId || !!query;
 
   return (
@@ -137,6 +148,8 @@ export const DashboardView = () => {
         query={query}
         onQueryChange={filters.setQuery}
         spaceId={spaceId}
+        suggestions={suggestions}
+        onAdd={() => openAdd()}
       />
 
       <main className="mx-auto max-w-7xl space-y-4 px-4 pb-16 pt-4 sm:px-6">
@@ -203,10 +216,16 @@ export const DashboardView = () => {
         {!query && (
           <QuickAdd
             spaceId={spaceId}
+            onView={openView}
+            onNote={openAdd}
             onCreated={(item, needsTitle) => {
               if (needsTitle) openEdit(item);
             }}
           />
+        )}
+
+        {items && !isFiltered && (
+          <Rediscover items={items} onOpen={openView} />
         )}
 
         {isLoading ? (
@@ -261,6 +280,13 @@ export const DashboardView = () => {
         open={viewOpen}
         onOpenChange={handleViewChange}
         onEdit={(item) => openEdit(item, true)}
+      />
+      <ItemDialog
+        open={addOpen}
+        onOpenChange={setAddOpen}
+        defaultSpaceId={spaceId}
+        initialText={addText}
+        onOpenItem={openView}
       />
       <ItemDialog
         item={editing}
