@@ -1,6 +1,7 @@
 import {
   FileText,
   Github,
+  Layers,
   Link2,
   Music,
   Newspaper,
@@ -32,16 +33,33 @@ export type CategoryKey =
 export const CATEGORIES: {
   key: CategoryKey;
   label: string;
+  icon: LucideIcon;
   match: (type: ItemType) => boolean;
 }[] = [
-  { key: "all", label: "All", match: () => true },
-  { key: "youtube", label: "YouTube", match: (t) => t === "YOUTUBE" },
-  { key: "twitter", label: "Twitter", match: (t) => t === "TWITTER" },
-  { key: "spotify", label: "Spotify", match: (t) => t === "SPOTIFY" },
-  { key: "notes", label: "Notes", match: (t) => t === "NOTE" },
+  { key: "all", label: "All", icon: Layers, match: () => true },
+  {
+    key: "youtube",
+    label: "YouTube",
+    icon: Youtube,
+    match: (t) => t === "YOUTUBE",
+  },
+  {
+    key: "twitter",
+    label: "Twitter",
+    icon: Twitter,
+    match: (t) => t === "TWITTER",
+  },
+  {
+    key: "spotify",
+    label: "Spotify",
+    icon: Music,
+    match: (t) => t === "SPOTIFY",
+  },
+  { key: "notes", label: "Notes", icon: FileText, match: (t) => t === "NOTE" },
   {
     key: "links",
     label: "Links",
+    icon: Link2,
     match: (t) => t === "ARTICLE" || t === "GITHUB" || t === "OTHER",
   },
 ];
@@ -115,22 +133,26 @@ export function normalizeUrl(raw: string): string | null {
 const PRIVATE_HOST =
   /^(localhost|.*\.(localhost|local|internal|lan)|127\..*|10\..*|192\.168\..*|169\.254\..*|172\.(1[6-9]|2\d|3[01])\..*|\[.*\])$/i;
 
+const PRIVATE_PROBLEM =
+  "Local and private addresses can't be saved. Use a public link.";
+
+export function isPrivateLink(raw: string): boolean {
+  const value = raw.trim();
+  if (/\s/.test(value)) return false;
+  const host =
+    getHostname(normalizeUrl(value)) ??
+    value.replace(/^https?:\/\//i, "").match(/^(\[[^\]]*\]|[^/?#:]+)/)?.[0] ??
+    "";
+  return PRIVATE_HOST.test(host);
+}
+
 export function getLinkProblem(raw: string): string | null {
   const value = raw.trim();
   if (!value) return null;
 
-  const normalized = normalizeUrl(value);
-  if (normalized) {
-    return PRIVATE_HOST.test(new URL(normalized).hostname)
-      ? "Local and private addresses can't be saved. Use a public link."
-      : null;
-  }
-
-  const host =
-    value.replace(/^https?:\/\//i, "").match(/^(\[[^\]]*\]|[^/?#:]+)/)?.[0] ??
-    "";
-  return PRIVATE_HOST.test(host)
-    ? "Local and private addresses can't be saved. Use a public link."
+  if (isPrivateLink(value)) return PRIVATE_PROBLEM;
+  return normalizeUrl(value)
+    ? null
     : "That doesn't look like a valid link. Try https://example.com";
 }
 
@@ -152,4 +174,17 @@ export function formatDate(value: string) {
     day: "numeric",
     month: "short",
   });
+}
+
+export function topTags(items: Item[], limit: number): string[] {
+  const counts = new Map<string, number>();
+  for (const { tags } of items) {
+    for (const { tag } of tags) {
+      counts.set(tag.name, (counts.get(tag.name) ?? 0) + 1);
+    }
+  }
+  return [...counts]
+    .sort(([a, x], [b, y]) => y - x || a.localeCompare(b))
+    .slice(0, limit)
+    .map(([name]) => name);
 }

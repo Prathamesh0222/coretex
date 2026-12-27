@@ -18,7 +18,7 @@ export type EnrichResult = {
   error: string | null;
 };
 
-const EMPTY: Enrichment = {
+export const EMPTY_ENRICHMENT: Enrichment = {
   title: null,
   summary: null,
   tags: [],
@@ -56,7 +56,7 @@ async function fromAi(url: string, type: ItemType): Promise<Enrichment> {
     type,
   });
   return {
-    ...EMPTY,
+    ...EMPTY_ENRICHMENT,
     title: data.suggestedTitle || null,
     summary: data.summary || null,
     tags: data.suggestedTags,
@@ -66,7 +66,7 @@ async function fromAi(url: string, type: ItemType): Promise<Enrichment> {
 async function fromPage(url: string): Promise<Enrichment> {
   const page = await fetchLinkPreview(url);
   return {
-    ...EMPTY,
+    ...EMPTY_ENRICHMENT,
     title: page.title,
     summary: page.description,
     image: page.image,
@@ -87,11 +87,11 @@ export async function enrichLink(
       case "page":
         return { data: await fromPage(url), error: null };
       case "none":
-        return { data: EMPTY, error: null };
+        return { data: EMPTY_ENRICHMENT, error: null };
       default:
         return assertNever(strategy);
     }
   } catch (error) {
-    return { data: EMPTY, error: failureMessage(error, strategy) };
+    return { data: EMPTY_ENRICHMENT, error: failureMessage(error, strategy) };
   }
 }

@@ -11,12 +11,10 @@ const spring = { type: "spring" as const, stiffness: 380, damping: 26 };
 export const StackCard = ({
   name,
   items,
-  index = 1,
   onOpen,
 }: {
   name: string;
   items: Item[];
-  index?: number;
   onOpen: () => void;
 }) => {
   const [hovered, setHovered] = useState(false);
@@ -36,7 +34,6 @@ export const StackCard = ({
         <StackFolder
           name={name}
           items={items}
-          index={index}
           expanded={hovered}
           className="h-full"
         />

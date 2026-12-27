@@ -53,20 +53,17 @@ function typeSubtitle(items: Item[]): string {
 export function StackFolder({
   name,
   items,
-  index = 1,
   expanded = false,
   className,
 }: {
   name: string;
   items: Item[];
-  index?: number;
   expanded?: boolean;
   className?: string;
 }) {
   const mesh = MESHES[hashName(name) % MESHES.length];
   const title = name.trim().toUpperCase() || "FOLDER";
   const subtitle = typeSubtitle(items);
-  const indexLabel = String(Math.max(1, index)).padStart(3, "0");
   const countLabel = `${items.length} ${items.length === 1 ? "ITEM" : "ITEMS"}`;
   const uid = useId().replace(/:/g, "");
   const skyId = `sky-${uid}`;
@@ -117,30 +114,26 @@ export function StackFolder({
         />
       </svg>
 
-      <div className="absolute inset-0 z-[1] flex flex-col px-[9%] pb-[8%] pt-[7%] font-mono text-white">
-        <div className="max-w-[55%]">
+      <div className="absolute inset-0 z-[1] flex flex-col px-[9%] pb-[8%] pt-[7%] font-mono text-foreground dark:text-white">
+        <p className="line-clamp-2 max-w-[42%] text-[9px] leading-snug tracking-wider text-muted-foreground dark:text-white/45">
+          {subtitle}
+        </p>
+
+        <div className="mt-auto flex items-end justify-between gap-3">
           <AnimatePresence mode="wait" initial={false}>
-            <motion.p
+            <motion.h3
               key={title}
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -3 }}
               transition={{ duration: 0.14 }}
-              className="line-clamp-2 text-[11px] font-semibold leading-tight tracking-wide"
+              title={name}
+              className="line-clamp-2 min-w-0 break-words text-xl font-semibold leading-tight tracking-tight"
             >
               {title}
-            </motion.p>
+            </motion.h3>
           </AnimatePresence>
-          <p className="mt-1 line-clamp-2 text-[9px] leading-snug tracking-wider text-white/45">
-            {subtitle}
-          </p>
-        </div>
-
-        <div className="mt-auto flex items-end justify-between gap-3">
-          <span className="text-[28px] font-semibold leading-none tracking-tight tabular-nums">
-            {indexLabel}
-          </span>
-          <span className="pb-1 text-[10px] font-medium tracking-wider text-white/70">
+          <span className="shrink-0 pb-1 text-[10px] font-medium tracking-wider text-muted-foreground dark:text-white/70">
             {countLabel}
           </span>
         </div>
