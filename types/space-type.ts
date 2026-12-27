@@ -1,27 +1,23 @@
-import { Content, Notes } from "./content-type";
-
 export interface Space {
   id: string;
   name: string;
   description: string | null;
   userId: string;
   createdAt: string;
-  content?: Content[];
-  notes?: Notes[];
+  _count?: { items: number };
 }
 
 export interface CreateSpaceData {
   name: string;
-  description: string;
+  description?: string;
 }
 
 export interface AddToSpaceData {
   spaceId: string;
-  contentIds?: string[];
-  notesIds?: string[];
+  itemIds: string[];
 }
 
 export interface RemoveFromSpaceData {
-  contentId?: string;
-  notesId?: string;
+  spaceId: string;
+  itemIds: string[];
 }

@@ -1,4 +1,6 @@
 import axios from "axios";
+import { ApiError } from "@/lib/errors";
+import { logFailure } from "./log-failure";
 
 export async function getTwitterData(url: string) {
   const tweetId = url.split("/status/")[1]?.split("?")[0];
@@ -28,7 +30,7 @@ export async function getTwitterData(url: string) {
       tags: ["Twitter", user.username, ...(tweet.text.match(/#\w+/g) || [])],
     };
   } catch (error) {
-    console.error("Failed to fetch Twitter data", error);
-    throw error;
+    logFailure("Twitter API", error);
+    throw new ApiError(422, "Couldn't read that post");
   }
 }

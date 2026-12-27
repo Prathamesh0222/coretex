@@ -1,57 +1,46 @@
 import axios from "axios";
-import { useMutation } from "@tanstack/react-query";
-import { useSearchState } from "../store/searchState";
-import { Message, SearchResponse, SearchResult } from "@/types/search-type";
+import { useQuery } from "@tanstack/react-query";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import type { ItemType } from "@/types/content-type";
 
-export const useSearch = () => {
-  const { messages, addMessage, clearMessages } = useSearchState();
+const MIN_QUERY_LENGTH = 3;
+const MAX_QUERY_LENGTH = 200;
 
-  const mutation = useMutation<SearchResult[], Error, SearchResponse>({
-    mutationFn: async ({ query, limit }) => {
-      const response = await axios.post("/api/search", { query, limit });
-      return response.data.results;
-    },
-    onSuccess: (data) => {
-      const filteredResults = data.filter((result) => {
-        const score = result.aiScore ?? result.similarity;
-        return score > 0.5;
-      });
+type SearchMatch = { id: string; similarity: number };
 
-      const resultMessage: Message = {
-        id: Date.now().toString(),
-        type: "results",
-        content: `Found ${filteredResults.length} relevant items`,
-        results: filteredResults,
-        timestamp: new Date().toISOString(),
-      };
-      addMessage(resultMessage);
+export function useSearch({
+  query,
+  types,
+  spaceId,
+}: {
+  query: string;
+  types?: ItemType[];
+  spaceId: string | null;
+}) {
+  const text = query.trim().slice(0, MAX_QUERY_LENGTH);
+  const debounced = useDebouncedValue(text);
+  const enabled = text.length >= MIN_QUERY_LENGTH;
+  const settled = debounced === text;
+
+  const search = useQuery({
+    queryKey: ["search", debounced, types, spaceId],
+    queryFn: async ({ signal }) => {
+      const { data } = await axios.post<SearchMatch[]>(
+        "/api/search",
+        { query: debounced, types, ...(spaceId ? { spaceId } : {}) },
+        { signal },
+      );
+      return data;
     },
-    onError: (error) => {
-      const errorMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        type: "results",
-        content: `Error: ${error.message}`,
-        timestamp: new Date().toISOString(),
-      };
-      addMessage(errorMessage);
-    },
+    enabled: enabled && settled,
+    staleTime: 60_000,
+    retry: false,
+    refetchOnWindowFocus: false,
   });
-  const search = (variables: SearchResponse) => {
-    const queryMessage: Message = {
-      id: Date.now().toString(),
-      type: "query",
-      content: variables.query,
-      timestamp: new Date().toISOString(),
-    };
-    addMessage(queryMessage);
-    mutation.mutate(variables);
-  };
 
   return {
-    messages,
-    search,
-    clearMessages,
-    isPending: mutation.isPending,
-    error: mutation.error,
+    matches: enabled && settled ? (search.data ?? []) : [],
+    isSearching: enabled && (!settled || search.isFetching),
+    isError: enabled && settled && search.isError,
   };
-};
+}

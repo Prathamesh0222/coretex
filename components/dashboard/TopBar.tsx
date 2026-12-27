@@ -1,0 +1,104 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useTheme } from "next-themes";
+import { LogOut, Moon, Sun } from "lucide-react";
+import { CoretexLogo } from "@/components/CortexLogo";
+import { CreateContent } from "@/components/CreateContent";
+import { ShareButton } from "@/components/ShareButton";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { signOut, useSession } from "@/lib/auth-client";
+import { useMounted } from "@/hooks/useMounted";
+import { SearchBox } from "./SearchBox";
+
+interface TopBarProps {
+  query: string;
+  onQueryChange: (value: string) => void;
+  spaceId: string | null;
+  suggestions: string[];
+  onAdd: () => void;
+}
+
+export const TopBar = ({
+  query,
+  onQueryChange,
+  spaceId,
+  suggestions,
+  onAdd,
+}: TopBarProps) => {
+  const router = useRouter();
+  const { theme, resolvedTheme, setTheme } = useTheme();
+  const mounted = useMounted();
+  const { data: session } = useSession();
+
+  const isDark = (resolvedTheme ?? theme) === "dark";
+  const name = session?.user?.name ?? "";
+  const initial = (name || session?.user?.email || "?").charAt(0).toUpperCase();
+
+  return (
+    <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur-md">
+      <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:px-6">
+        <CoretexLogo
+          size={30}
+          className="shrink-0 gap-2.5 [&>svg]:shadow-none [&>svg]:group-hover:shadow-none [&>svg]:group-hover:scale-100"
+        />
+
+        <SearchBox
+          query={query}
+          onQueryChange={onQueryChange}
+          suggestions={suggestions}
+        />
+
+        <div className="flex shrink-0 items-center gap-1">
+          <ShareButton spaceId={spaceId} />
+          <CreateContent onClick={onAdd} />
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                aria-label="Account menu"
+                className="ml-1 flex size-8 items-center justify-center rounded-full border bg-muted text-[11px] font-medium outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {mounted ? initial : ""}
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuLabel className="font-normal">
+                <p className="truncate text-xs font-medium">{name}</p>
+                <p className="truncate text-[11px] text-muted-foreground">
+                  {session?.user?.email}
+                </p>
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={() => setTheme(isDark ? "light" : "dark")}
+                className="cursor-pointer text-xs"
+              >
+                {mounted && isDark ? <Sun /> : <Moon />}
+                {mounted && isDark ? "Light mode" : "Dark mode"}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() =>
+                  signOut({
+                    fetchOptions: { onSuccess: () => router.push("/signin") },
+                  })
+                }
+                className="cursor-pointer text-xs"
+              >
+                <LogOut />
+                Log out
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
+    </header>
+  );
+};

@@ -1,6 +1,7 @@
 "use client";
 
-import { Github, Linkedin, Layers } from "lucide-react";
+import { Github, Linkedin } from "lucide-react";
+import { LogoMark } from "./CortexLogo";
 import Link from "next/link";
 
 export const LandingFooter = () => {
@@ -28,33 +29,31 @@ export const LandingFooter = () => {
           <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-8 md:gap-12 mb-10">
             <div className="flex-1 max-w-sm space-y-4 text-center md:text-left">
               <div className="flex items-center gap-3 justify-center md:justify-start">
-                <Layers
-                  size={36}
-                  className="p-2 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-lg shadow-blue-500/30"
-                  aria-hidden="true"
-                />
+                <LogoMark size={36} />
                 <div>
-                  <h2 className="text-xl font-bold tracking-tight">Coretex</h2>
+                  <h2 className="text-lg font-semibold tracking-tight">
+                    Core<span className="text-blue-500">tex</span>
+                  </h2>
                   <p className="text-xs text-muted-foreground">
                     Your Second Brain
                   </p>
                 </div>
               </div>
-              <p className="text-sm text-muted-foreground leading-relaxed">
+              <p className="text-xs text-muted-foreground leading-relaxed">
                 Organize your digital life with AI-powered search, smart tags,
                 and seamless sharing. Built for creators, thinkers, and
                 knowledge workers.
               </p>
             </div>
             <nav className="space-y-3" aria-label="Quick links">
-              <h3 className="text-sm font-semibold tracking-tight text-center md:text-left">
+              <h3 className="text-xs font-semibold tracking-tight text-center md:text-left">
                 Quick Links
               </h3>
               <ul className="space-y-2 flex flex-col items-center md:items-start">
                 <li>
                   <Link
                     href="/signin"
-                    className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-200 inline-block hover:translate-x-1"
+                    className="text-xs text-muted-foreground hover:text-foreground transition-colors duration-200 inline-block hover:translate-x-1"
                   >
                     Sign In
                   </Link>
@@ -62,7 +61,7 @@ export const LandingFooter = () => {
                 <li>
                   <Link
                     href="/signup"
-                    className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-200 inline-block hover:translate-x-1"
+                    className="text-xs text-muted-foreground hover:text-foreground transition-colors duration-200 inline-block hover:translate-x-1"
                   >
                     Get Started
                   </Link>
@@ -70,7 +69,7 @@ export const LandingFooter = () => {
                 <li>
                   <Link
                     href="/dashboard"
-                    className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-200 inline-block hover:translate-x-1"
+                    className="text-xs text-muted-foreground hover:text-foreground transition-colors duration-200 inline-block hover:translate-x-1"
                   >
                     Dashboard
                   </Link>
@@ -78,7 +77,7 @@ export const LandingFooter = () => {
               </ul>
             </nav>
             <div className="space-y-3 text-center">
-              <h3 className="text-sm font-semibold tracking-tight">Connect</h3>
+              <h3 className="text-xs font-semibold tracking-tight">Connect</h3>
               <div className="flex items-center gap-3 justify-center md:justify-start">
                 {socialLinks.map((social) => (
                   <a
@@ -96,24 +95,9 @@ export const LandingFooter = () => {
             </div>
           </div>
           <div className="border-t border-border/50 pt-6">
-            <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-              <p className="text-center md:text-left">
-                © {new Date().getFullYear()} Coretex. All rights reserved.
-              </p>
-              <div className="flex items-center gap-4">
-                <button className="hover:text-foreground transition-colors duration-200">
-                  Privacy
-                </button>
-                <span className="text-border">•</span>
-                <button className="hover:text-foreground transition-colors duration-200">
-                  Terms
-                </button>
-                <span className="text-border">•</span>
-                <button className="hover:text-foreground transition-colors duration-200">
-                  Cookies
-                </button>
-              </div>
-            </div>
+            <p className="text-center text-xs text-muted-foreground md:text-left">
+              © {new Date().getFullYear()} Coretex. All rights reserved.
+            </p>
           </div>
         </div>
       </div>

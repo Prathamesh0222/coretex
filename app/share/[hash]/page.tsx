@@ -1,629 +1,242 @@
 "use client";
 
-import { SpotifyEmbed } from "@/components/SpotifyEmbed";
-import { TwitterEmbed } from "@/components/TwitterEmbed";
-import { YoutubeEmbed } from "@/components/YoutubeEmbed";
-import { ContentType } from "@prisma/client";
-import axios from "axios";
+import { useMemo, useState } from "react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import {
-  ClipboardPen,
-  Layers,
-  Music,
-  Notebook,
-  Twitter,
-  Youtube,
-} from "lucide-react";
-import { ShareData } from "@/types/content-type";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useQuery } from "@tanstack/react-query";
+import axios from "axios";
+import { useTheme } from "next-themes";
+import { LinkIcon, Moon, SearchX, Sun } from "lucide-react";
+import { CoretexLogo } from "@/components/CortexLogo";
+import { CategoryTabs } from "@/components/dashboard/CategoryTabs";
+import { ItemDetail } from "@/components/dashboard/ItemDetail";
+import { ItemGrid, ItemGridSkeleton } from "@/components/dashboard/ItemGrid";
+import { useMounted } from "@/hooks/useMounted";
+import { CATEGORIES, CategoryKey } from "@/lib/item-meta";
+import type { Item, ItemType } from "@/types/content-type";
 
-export default function ShareBrain() {
-  const params = useParams();
-  const hash = params.hash;
-  const [data, setData] = useState<ShareData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState("all");
+type SharedItem = {
+  id: string;
+  type: string;
+  title: string;
+  url: string | null;
+  text: string | null;
+  summary: string | null;
+  image?: string | null;
+  tags: string[];
+  createdAt: string;
+};
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        const response = await axios.get(`/api/share/${hash}`);
-        if (response.data && response.data.success) {
-          setData(response.data.data);
-        } else {
-          setError("Failed to load shared content");
-        }
-      } catch (error) {
-        setError("Error while fetching");
-        toast.error("Error while fetching");
-        console.error("Error while fetching data", error);
-      } finally {
-        setLoading(false);
-      }
-    };
+type SharedBrain = {
+  owner: { name: string; image: string | null };
+  space: { name: string; description: string | null } | null;
+  items: SharedItem[];
+};
 
-    if (hash) {
-      fetchData();
-    }
-  }, [hash]);
+const toItem = (shared: SharedItem): Item => ({
+  id: shared.id,
+  type: shared.type as ItemType,
+  title: shared.title,
+  url: shared.url,
+  content: null,
+  text: shared.text,
+  summary: shared.summary,
+  metadata: shared.image ? { image: shared.image } : null,
+  createdAt: shared.createdAt,
+  groupId: null,
+  group: null,
+  tags: shared.tags.map((name) => ({
+    itemId: shared.id,
+    tagId: name,
+    tag: { id: name, name },
+  })),
+  spaces: [],
+});
 
-  const allItems = [
-    ...(data?.contents || []).map((item) => ({
-      ...item,
-      itemType: "content" as const,
-    })),
-    ...(data?.notes || []).map((item) => ({
-      ...item,
-      itemType: "note" as const,
-    })),
-  ];
-
-  const getFilteredItems = () => {
-    switch (activeTab) {
-      case "all":
-        return allItems;
-      case "youtube":
-        return allItems.filter(
-          (item) =>
-            item.itemType === "content" && item.type === ContentType.YOUTUBE
-        );
-      case "twitter":
-        return allItems.filter(
-          (item) =>
-            item.itemType === "content" && item.type === ContentType.TWITTER
-        );
-      case "spotify":
-        return allItems.filter(
-          (item) =>
-            item.itemType === "content" && item.type === ContentType.SPOTIFY
-        );
-      case "notes":
-        return allItems.filter((item) => item.itemType === "note");
-      default:
-        return allItems;
-    }
-  };
-
-  if (loading) {
-    return (
-      <div className="flex flex-col justify-center items-center h-screen animate-pulse duration-300">
-        <Layers
-          size={60}
-          className="p-2 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-lg shadow-blue-500/30 transition-all duration-300 group-hover:shadow-blue-500/50 group-hover:scale-105"
-        />
-      </div>
-    );
-  }
-
-  if (error || !data) {
-    return (
-      <div className="max-w-4xl mx-auto p-6 text-center">
-        <div className="text-xl text-red-500">
-          {error || "Content not found"}
-        </div>
-      </div>
-    );
-  }
+const ThemeButton = () => {
+  const { theme, resolvedTheme, setTheme } = useTheme();
+  const mounted = useMounted();
+  const isDark = (resolvedTheme ?? theme) === "dark";
 
   return (
-    <div className="lg:border lg:m-4 lg:rounded-xl lg:h-[97vh] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] dark:bg-[#141212] bg-[#f6f7f7]">
-      <div className="w-full p-4 md:p-12">
-        <div className="flex flex-col items-center justify-center space-y-6 py-8">
-          <div className="relative">
-            <div className="w-32 h-32 rounded-full border-4 border-primary/20 shadow-xl flex items-center justify-center dark:text-white text-black font-bold text-4xl transform hover:scale-105 transition-all duration-300">
-              {data.user.username.split(" ")[0].charAt(0).toUpperCase()}
-            </div>
-            <div className="absolute -bottom-2 -right-2">
-              <ThemeToggle />
-            </div>
-          </div>
+    <button
+      onClick={() => setTheme(isDark ? "light" : "dark")}
+      aria-label="Toggle theme"
+      className="flex size-8 items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      {mounted && isDark ? (
+        <Sun className="size-3.5" />
+      ) : (
+        <Moon className="size-3.5" />
+      )}
+    </button>
+  );
+};
 
-          <div className="text-center space-y-2">
-            <h1 className="text-4xl font-extrabold">
-              {data.user?.username}&apos;s <br />
-              Coretex Space
-            </h1>
-            <p className="text-muted-foreground text-sm">
-              A collection of thoughts, ideas and inspirations
-            </p>
+export default function ShareBrain() {
+  const { hash } = useParams<{ hash: string }>();
+  const [category, setCategory] = useState<CategoryKey>("all");
+  const [viewingId, setViewingId] = useState<string | null>(null);
+  const [viewOpen, setViewOpen] = useState(false);
+
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["shared", hash],
+    queryFn: async () => {
+      const response = await axios.get<SharedBrain>(`/api/public/${hash}`);
+      return response.data;
+    },
+    enabled: !!hash,
+    retry: false,
+  });
+
+  const items = useMemo(() => (data?.items ?? []).map(toItem), [data]);
+
+  const counts = useMemo(() => {
+    const result = {} as Record<CategoryKey, number>;
+    for (const { key, match } of CATEGORIES) {
+      result[key] = items.filter((item) => match(item.type)).length;
+    }
+    return result;
+  }, [items]);
+
+  const visible = useMemo(() => {
+    const current = CATEGORIES.find((c) => c.key === category);
+    return current ? items.filter((item) => current.match(item.type)) : items;
+  }, [items, category]);
+
+  const viewing = items.find((item) => item.id === viewingId) ?? null;
+  const ownerName = data?.owner.name ?? "";
+
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="sticky top-0 z-40 bg-background/90 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+          <Link href="/" aria-label="Coretex home">
+            <CoretexLogo
+              size={30}
+              className="gap-2.5 [&>svg]:shadow-none [&>svg]:group-hover:scale-100 [&>svg]:group-hover:shadow-none"
+            />
+          </Link>
+          <div className="flex items-center gap-1">
+            <ThemeButton />
+            <Link
+              href="/signup"
+              className="flex h-8 items-center rounded-lg bg-primary px-3 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              Create your own
+            </Link>
           </div>
         </div>
+      </header>
 
-        <div className="mt-2 flex justify-center">
-          <Tabs
-            className="w-full"
-            defaultValue="all"
-            onValueChange={setActiveTab}
+      {isError ? (
+        <div className="mx-auto flex max-w-sm flex-col items-center gap-2 px-4 py-32 text-center">
+          <div className="flex size-9 items-center justify-center rounded-full border bg-card">
+            <SearchX className="size-4 text-muted-foreground" />
+          </div>
+          <p className="text-xs font-medium">This link isn&rsquo;t available</p>
+          <p className="text-[11px] text-muted-foreground">
+            It may have been turned off by its owner, or it has expired.
+          </p>
+          <Link
+            href="/"
+            className="mt-1 flex h-7 items-center rounded-lg border px-3 text-xs transition-colors hover:bg-muted"
           >
-            <div className="flex justify-center items-center w-full overflow-x-auto pb-4 md:pb-0">
-              <TabsList className="w-full h-auto flex-wrap md:w-auto md:flex-nowrap gap-2 bg-muted/50 p-1">
-                <TabsTrigger value="all">All ({allItems.length})</TabsTrigger>
-                <TabsTrigger value="youtube">
-                  Youtube (
-                  {
-                    allItems.filter(
-                      (item) =>
-                        item.itemType === "content" &&
-                        item.type === ContentType.YOUTUBE
-                    ).length
-                  }
-                  )
-                </TabsTrigger>
-                <TabsTrigger value="twitter">
-                  Twitter (
-                  {
-                    allItems.filter(
-                      (item) =>
-                        item.itemType === "content" &&
-                        item.type === ContentType.TWITTER
-                    ).length
-                  }
-                  )
-                </TabsTrigger>
-                <TabsTrigger value="spotify">
-                  Spotify (
-                  {
-                    allItems.filter(
-                      (item) =>
-                        item.itemType === "content" &&
-                        item.type === ContentType.SPOTIFY
-                    ).length
-                  }
-                  )
-                </TabsTrigger>
-                <TabsTrigger value="notes">
-                  Notes (
-                  {allItems.filter((item) => item.itemType === "note").length})
-                </TabsTrigger>
-              </TabsList>
-            </div>
-            <TabsContent value="all">
-              {getFilteredItems().length > 0 ? (
-                <div className="columns-1 md:columns-2 lg:columns-3 gap-4 mt-12 mb-12 md:mb-12 lg:mb-0 w-full">
-                  {getFilteredItems().map((item) => (
-                    <div key={item.id} className="break-inside-avoid mb-4">
-                      <Card
-                        className={`border-l-5 ${
-                          "type" in item && item.type === ContentType.YOUTUBE
-                            ? "border-red-500"
-                            : "type" in item &&
-                              item.type === ContentType.TWITTER
-                            ? "border-blue-500"
-                            : "type" in item &&
-                              item.type === ContentType.SPOTIFY
-                            ? "border-green-500"
-                            : !("type" in item)
-                            ? "border-yellow-500"
-                            : ""
-                        }`}
-                      >
-                        <CardHeader>
-                          <div className="flex items-center gap-2">
-                            <span>
-                              {"type" in item &&
-                              item.type === ContentType.YOUTUBE ? (
-                                <div className="p-2 border rounded-full bg-red-500/20">
-                                  <Youtube size={15} className="text-red-500" />
-                                </div>
-                              ) : "type" in item &&
-                                item.type === ContentType.TWITTER ? (
-                                <div className="p-2 border rounded-full bg-blue-500/20">
-                                  <Twitter
-                                    size={15}
-                                    className="text-blue-500"
-                                  />
-                                </div>
-                              ) : "type" in item &&
-                                item.type === ContentType.SPOTIFY ? (
-                                <div className="p-2 border rounded-full bg-green-500/20">
-                                  <Music size={15} className="text-green-500" />
-                                </div>
-                              ) : !("type" in item) ? (
-                                <div className="p-2 border rounded-full bg-yellow-500/20">
-                                  <Notebook
-                                    size={15}
-                                    className="text-yellow-500"
-                                  />
-                                </div>
-                              ) : (
-                                ""
-                              )}
-                            </span>
-                            <div className="space-y-2">
-                              <h1 className="font-semibold">{item.title}</h1>
-                              <div
-                                className={`border rounded-md text-center text-xs w-16 ${
-                                  "type" in item &&
-                                  item.type === ContentType.YOUTUBE
-                                    ? "bg-red-600/10 text-red-500"
-                                    : "type" in item &&
-                                      item.type === ContentType.TWITTER
-                                    ? "bg-blue-600/10 text-blue-500"
-                                    : "type" in item &&
-                                      item.type === ContentType.SPOTIFY
-                                    ? "bg-green-600/10 text-green-500"
-                                    : !("type" in item)
-                                    ? "bg-yellow-600/10 text-yellow-500"
-                                    : ""
-                                }`}
-                              >
-                                {"type" in item ? item.type : "NOTES"}
-                              </div>
-                            </div>
-                          </div>
-                        </CardHeader>
-                        <CardContent>
-                          {item.itemType === "note" ? (
-                            <div
-                              dangerouslySetInnerHTML={{
-                                __html: item.description,
-                              }}
-                              className="prose prose-sm max-w-none"
-                            />
-                          ) : item.type === ContentType.YOUTUBE ? (
-                            <YoutubeEmbed link={item.link} />
-                          ) : item.type === ContentType.TWITTER ? (
-                            <TwitterEmbed link={item.link} />
-                          ) : (
-                            <SpotifyEmbed link={item.link} />
-                          )}
-                          {item.itemType === "content" && item.summary && (
-                            <div
-                              className={`border ${
-                                item.type === ContentType.YOUTUBE
-                                  ? "dark:bg-red-500/20 bg-red-800/30 border-red-300/40"
-                                  : item.type === ContentType.TWITTER
-                                  ? "bg-blue-500/20 border-blue-300/40"
-                                  : item.type === ContentType.SPOTIFY
-                                  ? "bg-green-400/20 border-green-300/40"
-                                  : ""
-                              } p-3 rounded-xl text-sm mt-4 shadow-sm hover:shadow-md transition-all duration-200`}
-                            >
-                              <span className="flex items-center gap-2 font-semibold text-xs uppercase mb-1 text-muted-foreground">
-                                <ClipboardPen
-                                  size={14}
-                                  className="text-muted-foreground"
-                                />
-                                Summary
-                              </span>
-                              <p className="tracking-tight pl-1">
-                                {item.summary}
-                              </p>
-                            </div>
-                          )}
-                        </CardContent>
-                        <CardFooter>
-                          <div className="flex flex-wrap gap-2">
-                            {item.itemType === "note"
-                              ? item.NotesTags.map((tag, index) => (
-                                  <Badge
-                                    className="rounded-lg font-semibold bg-yellow-600/10 hover:bg-yellow-600/20 text-yellow-500"
-                                    key={index}
-                                  >
-                                    {tag.tags.title.toUpperCase()}
-                                  </Badge>
-                                ))
-                              : item.itemType === "content" &&
-                                item.ContentTags.map((tag, index) => (
-                                  <Badge
-                                    className={`rounded-lg font-semibold  ${
-                                      item.type === ContentType.TWITTER
-                                        ? "bg-blue-600/10 hover:bg-blue-600/20 text-blue-500"
-                                        : item.type === ContentType.SPOTIFY
-                                        ? "bg-green-600/10 hover:bg-green-600/20 text-green-500"
-                                        : item.type === ContentType.YOUTUBE
-                                        ? "bg-red-600/10 hover:bg-red-600/20 text-red-500"
-                                        : ""
-                                    }`}
-                                    key={index}
-                                  >
-                                    {tag.tags.title.toUpperCase()}
-                                  </Badge>
-                                ))}
-                          </div>
-                        </CardFooter>
-                      </Card>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-12 h-screen">
-                  <h3 className="text-xl text-gray-600 mb-2">
-                    This Second Brain is Empty
-                  </h3>
-                  <p className="text-gray-500">
-                    {data.user?.username} hasn&apos;t added any content or notes
-                    yet.
-                  </p>
-                </div>
-              )}
-            </TabsContent>
-
-            <TabsContent value="youtube">
-              {getFilteredItems().length > 0 ? (
-                <div className="columns-1 md:columns-2 lg:columns-3 gap-4 mt-12 mb-12 md:mb-12 lg:mb-0 w-full">
-                  {getFilteredItems().map((item) => (
-                    <div key={item.id} className="break-inside-avoid mb-4">
-                      <Card className="border-l-5 border-red-500">
-                        <CardHeader>
-                          <div className="flex items-center gap-2">
-                            <span>
-                              <div className="p-2 border rounded-full bg-red-500/20">
-                                <Youtube size={15} className="text-red-500" />
-                              </div>
-                            </span>
-                            <div className="space-y-2">
-                              <h1 className="font-semibold">{item.title}</h1>
-                              <div className="border rounded-md text-center text-xs w-16 bg-red-600/10 text-red-500">
-                                YOUTUBE
-                              </div>
-                            </div>
-                          </div>
-                        </CardHeader>
-                        <CardContent>
-                          {item.itemType === "content" && (
-                            <YoutubeEmbed link={item.link} />
-                          )}
-                          {item.itemType === "content" && item.summary && (
-                            <div className="border dark:bg-red-500/20 bg-red-800/30 border-red-300/40 p-3 rounded-xl text-sm mt-4 shadow-sm hover:shadow-md transition-all duration-200">
-                              <span className="flex items-center gap-2 font-semibold text-xs uppercase mb-1 text-muted-foreground">
-                                <ClipboardPen
-                                  size={14}
-                                  className="text-muted-foreground"
-                                />
-                                Summary
-                              </span>
-                              <p className="tracking-tight pl-1">
-                                {item.summary}
-                              </p>
-                            </div>
-                          )}
-                        </CardContent>
-                        <CardFooter>
-                          <div className="flex flex-wrap gap-2">
-                            {item.itemType === "content" &&
-                              item.ContentTags.map((tag, index) => (
-                                <Badge
-                                  className="rounded-lg font-semibold bg-red-600/10 hover:bg-red-600/20 text-red-500"
-                                  key={index}
-                                >
-                                  {tag.tags.title.toUpperCase()}
-                                </Badge>
-                              ))}
-                          </div>
-                        </CardFooter>
-                      </Card>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-12 h-screen">
-                  <h3 className="text-xl text-gray-600 mb-2">
-                    No YouTube content found
-                  </h3>
-                  <p className="text-gray-500">
-                    {data.user?.username} hasn&apos;t added any YouTube content
-                    yet.
-                  </p>
-                </div>
-              )}
-            </TabsContent>
-
-            <TabsContent value="twitter">
-              {getFilteredItems().length > 0 ? (
-                <div className="columns-1 md:columns-2 lg:columns-3 gap-4 mt-12 mb-12 md:mb-12 lg:mb-0 w-full">
-                  {getFilteredItems().map((item) => (
-                    <div key={item.id} className="break-inside-avoid mb-4">
-                      <Card className="border-l-5 border-blue-500">
-                        <CardHeader>
-                          <div className="flex items-center gap-2">
-                            <span>
-                              <div className="p-2 border rounded-full bg-blue-500/20">
-                                <Twitter size={15} className="text-blue-500" />
-                              </div>
-                            </span>
-                            <div className="space-y-2">
-                              <h1 className="font-semibold">{item.title}</h1>
-                              <div className="border rounded-md text-center text-xs w-16 bg-blue-600/10 text-blue-500">
-                                TWITTER
-                              </div>
-                            </div>
-                          </div>
-                        </CardHeader>
-                        <CardContent>
-                          {item.itemType === "content" && (
-                            <TwitterEmbed link={item.link} />
-                          )}
-                          {item.itemType === "content" && item.summary && (
-                            <div className="border bg-blue-500/20 border-blue-300/40 p-3 rounded-xl text-sm mt-4 shadow-sm hover:shadow-md transition-all duration-200">
-                              <span className="flex items-center gap-2 font-semibold text-xs uppercase mb-1 text-muted-foreground">
-                                <ClipboardPen
-                                  size={14}
-                                  className="text-muted-foreground"
-                                />
-                                Summary
-                              </span>
-                              <p className="tracking-tight pl-1">
-                                {item.summary}
-                              </p>
-                            </div>
-                          )}
-                        </CardContent>
-                        <CardFooter>
-                          <div className="flex flex-wrap gap-2">
-                            {item.itemType === "content" &&
-                              item.ContentTags.map((tag, index) => (
-                                <Badge
-                                  className="rounded-lg font-semibold bg-blue-600/10 hover:bg-blue-600/20 text-blue-500"
-                                  key={index}
-                                >
-                                  {tag.tags.title.toUpperCase()}
-                                </Badge>
-                              ))}
-                          </div>
-                        </CardFooter>
-                      </Card>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-12 h-screen">
-                  <h3 className="text-xl text-gray-600 mb-2">
-                    No Twitter content found
-                  </h3>
-                  <p className="text-gray-500">
-                    {data.user?.username} hasn&apos;t added any Twitter content
-                    yet.
-                  </p>
-                </div>
-              )}
-            </TabsContent>
-
-            <TabsContent value="spotify">
-              {getFilteredItems().length > 0 ? (
-                <div className="columns-1 md:columns-2 lg:columns-3 gap-4 mt-12 mb-12 md:mb-12 lg:mb-0 w-full">
-                  {getFilteredItems().map((item) => (
-                    <div key={item.id} className="break-inside-avoid mb-4">
-                      <Card className="border-l-5 border-green-500">
-                        <CardHeader>
-                          <div className="flex items-center gap-2">
-                            <span>
-                              <div className="p-2 border rounded-full bg-green-500/20">
-                                <Music size={15} className="text-green-500" />
-                              </div>
-                            </span>
-                            <div className="space-y-2">
-                              <h1 className="font-semibold">{item.title}</h1>
-                              <div className="border rounded-md text-center text-xs w-16 bg-green-600/10 text-green-500">
-                                SPOTIFY
-                              </div>
-                            </div>
-                          </div>
-                        </CardHeader>
-                        <CardContent>
-                          {item.itemType === "content" && (
-                            <SpotifyEmbed link={item.link} />
-                          )}
-                          {item.itemType === "content" && item.summary && (
-                            <div className="border bg-green-400/20 border-green-300/40 p-3 rounded-xl text-sm mt-4 shadow-sm hover:shadow-md transition-all duration-200">
-                              <span className="flex items-center gap-2 font-semibold text-xs uppercase mb-1 text-muted-foreground">
-                                <ClipboardPen
-                                  size={14}
-                                  className="text-muted-foreground"
-                                />
-                                Summary
-                              </span>
-                              <p className="tracking-tight pl-1">
-                                {item.summary}
-                              </p>
-                            </div>
-                          )}
-                        </CardContent>
-                        <CardFooter>
-                          <div className="flex flex-wrap gap-2">
-                            {item.itemType === "content" &&
-                              item.ContentTags.map((tag, index) => (
-                                <Badge
-                                  className="rounded-lg font-semibold bg-green-600/10 hover:bg-green-600/20 text-green-500"
-                                  key={index}
-                                >
-                                  {tag.tags.title.toUpperCase()}
-                                </Badge>
-                              ))}
-                          </div>
-                        </CardFooter>
-                      </Card>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-12 h-screen">
-                  <h3 className="text-xl text-gray-600 mb-2">
-                    No Spotify content found
-                  </h3>
-                  <p className="text-gray-500">
-                    {data.user?.username} hasn&apos;t added any Spotify content
-                    yet.
-                  </p>
-                </div>
-              )}
-            </TabsContent>
-
-            <TabsContent value="notes">
-              {getFilteredItems().length > 0 ? (
-                <div className="columns-1 md:columns-2 lg:columns-3 gap-4 mt-12 mb-12 md:mb-12 lg:mb-0 w-full">
-                  {getFilteredItems().map((item) => (
-                    <div key={item.id} className="break-inside-avoid mb-4">
-                      <Card className="border-l-5 border-yellow-500">
-                        <CardHeader>
-                          <div className="flex items-center gap-2">
-                            <span>
-                              <div className="p-2 border rounded-full bg-yellow-500/20">
-                                <Notebook
-                                  size={15}
-                                  className="text-yellow-500"
-                                />
-                              </div>
-                            </span>
-                            <div className="space-y-2">
-                              <h1 className="font-semibold">{item.title}</h1>
-                              <div className="border rounded-md text-center text-xs w-16 bg-yellow-600/10 text-yellow-500">
-                                NOTES
-                              </div>
-                            </div>
-                          </div>
-                        </CardHeader>
-                        <CardContent>
-                          {item.itemType === "note" && (
-                            <div
-                              dangerouslySetInnerHTML={{
-                                __html: item.description,
-                              }}
-                              className="prose prose-sm max-w-none"
-                            />
-                          )}
-                        </CardContent>
-                        <CardFooter>
-                          <div className="flex flex-wrap gap-2">
-                            {item.itemType === "note" &&
-                              item.NotesTags.map((tag, index) => (
-                                <Badge
-                                  className="rounded-lg font-semibold bg-yellow-600/10 hover:bg-yellow-600/20 text-yellow-500"
-                                  key={index}
-                                >
-                                  {tag.tags.title.toUpperCase()}
-                                </Badge>
-                              ))}
-                          </div>
-                        </CardFooter>
-                      </Card>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-12 h-screen">
-                  <h3 className="text-xl text-gray-600 mb-2">No notes found</h3>
-                  <p className="text-gray-500">
-                    {data.user?.username} hasn&apos;t added any notes yet.
-                  </p>
-                </div>
-              )}
-            </TabsContent>
-          </Tabs>
+            Go to Coretex
+          </Link>
         </div>
-      </div>
+      ) : (
+        <>
+          <section className="mx-auto flex max-w-7xl items-center gap-3 px-4 pb-5 pt-6 sm:px-6">
+            {isLoading ? (
+              <div className="size-10 animate-pulse rounded-full bg-muted" />
+            ) : data?.owner.image ? (
+              <img
+                src={data.owner.image}
+                alt=""
+                className="size-10 rounded-full border object-cover"
+              />
+            ) : (
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full border bg-muted text-sm font-medium">
+                {ownerName.charAt(0).toUpperCase()}
+              </span>
+            )}
+            <div className="min-w-0">
+              {data ? (
+                <>
+                  <h1 className="truncate text-base font-medium leading-tight">
+                    {data.space ? data.space.name : `${ownerName}'s brain`}
+                  </h1>
+                  <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
+                    {data.space?.description ??
+                      (data.space
+                        ? `A space shared by ${ownerName}`
+                        : "Links, notes and ideas shared with you")}
+                    {" · "}
+                    {items.length} {items.length === 1 ? "item" : "items"}
+                  </p>
+                </>
+              ) : (
+                <div className="space-y-2">
+                  <div className="h-3.5 w-40 animate-pulse rounded bg-muted" />
+                  <div className="h-3 w-56 animate-pulse rounded bg-muted" />
+                </div>
+              )}
+            </div>
+          </section>
+
+          <main className="mx-auto max-w-7xl space-y-4 px-4 pb-10 pt-4 sm:px-6">
+            <div className="flex items-center overflow-x-auto [mask-image:linear-gradient(to_right,#000_calc(100%-24px),transparent)] [scrollbar-width:none] sm:[mask-image:none] [&::-webkit-scrollbar]:hidden">
+              <CategoryTabs
+                category={category}
+                onChange={setCategory}
+                counts={counts}
+              />
+            </div>
+
+            {isLoading ? (
+              <ItemGridSkeleton />
+            ) : visible.length === 0 ? (
+              <div className="flex flex-col items-center gap-2 py-24 text-center">
+                <div className="flex size-9 items-center justify-center rounded-full border bg-card">
+                  <LinkIcon className="size-4 text-muted-foreground" />
+                </div>
+                <p className="text-xs font-medium">Nothing here yet</p>
+                <p className="max-w-xs text-[11px] text-muted-foreground">
+                  {ownerName} hasn&rsquo;t shared any{" "}
+                  {category === "all" ? "items" : "items of this type"} yet.
+                </p>
+              </div>
+            ) : (
+              <ItemGrid
+                items={visible}
+                readOnly
+                onOpen={(item) => {
+                  setViewingId(item.id);
+                  setViewOpen(true);
+                }}
+              />
+            )}
+          </main>
+
+          <footer className="border-t py-5 text-center text-[11px] text-muted-foreground">
+            Made with{" "}
+            <Link
+              href="/"
+              className="font-medium text-foreground hover:underline"
+            >
+              Coretex
+            </Link>
+          </footer>
+        </>
+      )}
+
+      <ItemDetail
+        item={viewing}
+        open={viewOpen}
+        onOpenChange={setViewOpen}
+        readOnly
+      />
     </div>
   );
 }

@@ -1,77 +1,61 @@
-import { ContentType } from "@/store/contentState";
+export type ItemType =
+  | "NOTE"
+  | "YOUTUBE"
+  | "TWITTER"
+  | "SPOTIFY"
+  | "ARTICLE"
+  | "GITHUB"
+  | "OTHER";
 
-type SharedContent = {
-  id: string;
-  title: string;
-  link: string;
-  type: ContentType;
-  userId: string;
-  summary: string;
-  createdAt: Date;
-  updatedAt: Date;
-  ContentTags: {
-    tags: {
-      id: string;
-      title: string;
-    };
-  }[];
-};
-
-type SharedNote = {
-  id: string;
-  title: string;
-  description: string;
-  userId: string;
-  createdAt: Date;
-  updatedAt: Date;
-  NotesTags: {
-    tags: {
-      id: string;
-      title: string;
-    };
-  }[];
-};
-
-export type ShareData = {
-  user: { username: string };
-  contents: SharedContent[];
-  notes: SharedNote[];
-};
-
-interface ContentTag {
-  contentId: string;
-  tagsId: string;
-  tags: {
-    id: string;
-    title: string;
-  };
+export interface ItemTag {
+  itemId: string;
+  tagId: string;
+  tag: { id: string; name: string };
 }
 
-interface NotesTag {
-  notesId: string;
-  tagsId: string;
-  tags: {
-    id: string;
-    title: string;
-  };
+export interface ItemSpace {
+  spaceId: string;
+  itemId: string;
 }
 
-export interface Content {
+export interface ItemMetadata {
+  image?: string;
+  siteName?: string;
+}
+
+export interface Item {
   id: string;
+  type: ItemType;
   title: string;
-  type: ContentType;
-  summary: string;
-  link: string;
+  url: string | null;
+  content: Record<string, unknown> | null;
+  text: string | null;
+  summary: string | null;
+  metadata: ItemMetadata | null;
   createdAt: string;
-  ContentTags: ContentTag[];
-  spacesId?: string | null;
+  groupId: string | null;
+  group: { id: string; name: string } | null;
+  tags: ItemTag[];
+  spaces: ItemSpace[];
 }
 
-export interface Notes {
-  id: string;
+export interface UpdateItemPayload {
+  title?: string;
+  summary?: string | null;
+  tags?: string[];
+  spaceIds?: string[];
+  content?: Record<string, unknown>;
+  text?: string;
+}
+
+export interface CreateItemPayload {
+  type: ItemType;
   title: string;
-  description: string;
-  createdAt: string;
-  NotesTags: NotesTag[];
-  spacesId?: string | null;
+  tags: string[];
+  spaceIds?: string[];
+  url?: string;
+  summary?: string;
+  content?: Record<string, unknown>;
+  text?: string;
+  metadata?: ItemMetadata;
 }
