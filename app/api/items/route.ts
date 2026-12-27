@@ -1,6 +1,7 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { handleError, parseBody, parseQuery, requireUser } from "@/lib/api";
 import { createItem, listItems } from "@/services/item.service";
+import { indexItemSafely } from "@/services/search.service";
 import {
   CreateItemSchema,
   ListItemsSchema,
@@ -25,6 +26,7 @@ export async function POST(req: NextRequest) {
 
     const input = await parseBody(req, CreateItemSchema);
     const item = await createItem(user.id, input);
+    after(() => indexItemSafely(item.id));
 
     return NextResponse.json(item, { status: 201 });
   } catch (error) {

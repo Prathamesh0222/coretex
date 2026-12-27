@@ -74,6 +74,8 @@ export async function getSharedBrain(token: string) {
       url: item.url,
       text: item.type === "NOTE" ? item.text : null,
       summary: item.summary,
+      image:
+        (item.metadata as { image?: string } | null)?.image ?? null,
       tags: item.tags.map((itemTag) => itemTag.tag.name),
       createdAt: item.createdAt,
     })),
