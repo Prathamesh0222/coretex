@@ -8,11 +8,10 @@ AI-powered second brain and content hub. Save YouTube, Twitter/X, Spotify, or fr
 
 - Capture anything: paste links from YouTube/Twitter/Spotify or write notes in a rich text editor with embeds and previews.
 - One-click AI analysis: hit Analyze and auto-fill title, summary, and tags instead of typing metadata by hand.
-- RAG search: content and notes are embedded with Gemini, stored in PostgreSQL + pgvector, and re-ranked with LLM scoring for precise results.
+- Search by meaning: items are embedded with Gemini and stored in PostgreSQL + pgvector, so related items appear below exact matches.
 - Spaces: group items by theme (e.g., an `AI` space that holds all AI-related videos, tweets, and notes).
-- Built-in auth: NextAuth with Google, GitHub, and email/password; rate limiting on heavy endpoints.
-- Fast & cached: Upstash Redis caches AI analyses, embeddings, and search responses to cut latency and cost.
-- Polished UI: responsive landing + dashboard with sidebar navigation, live embeds, and keyboard-friendly interactions.
+- Built-in auth: Better Auth with Google, GitHub, and email/password; rate limiting on heavy endpoints.
+- Polished UI: responsive landing + dashboard, live embeds, and keyboard-friendly interactions.
 - Shareable brain: generate secure links so others can view curated spaces or specific items.
 
 ## Table of contents
@@ -21,7 +20,7 @@ AI-powered second brain and content hub. Save YouTube, Twitter/X, Spotify, or fr
 - Architecture & stack
 - Setup (env, migrate, run)
 - Product features
-- AI/RAG & caching details
+- AI and search
 - Auth & security
 - Project map
 - Operations
@@ -31,23 +30,21 @@ AI-powered second brain and content hub. Save YouTube, Twitter/X, Spotify, or fr
 
 1. Paste a link or start a note.
 2. Click Analyze to fetch platform metadata + Gemini suggestions (title, summary, tags).
-3. Content/notes get embedded (1536-d) and stored in Postgres with pgvector.
-4. Searches generate a fresh embedding, fetch nearest neighbors, and Gemini re-ranks for intent alignment.
-5. Results and AI calls are cached; rate limits keep abuse in check.
-6. Optionally create a share link to publish a space or selected items from your second brain.
+3. The item is embedded in the background and stored in Postgres with pgvector.
+4. Searching shows exact text matches instantly, then the items closest in meaning.
+5. Optionally create a share link to publish a space or selected items from your second brain.
 
 ## Architecture & stack
 
-- Next.js 15 (App Router), React 19, TypeScript, Tailwind.
+- Next.js 16 (App Router), React 19, TypeScript, Tailwind.
 - Prisma + PostgreSQL with the `vector` extension for embeddings.
-- Google Gemini for analysis, embeddings, and reranking.
-- Upstash Redis for caching and rate limiting.
-- NextAuth (Google, GitHub, credentials) for authentication.
+- Google Gemini for analysis and embeddings.
+- Better Auth (Google, GitHub, email/password) for authentication.
 - Platform metadata: YouTube Data API, Twitter API v2, Spotify Web API.
 
 ## Setup
 
-**Prereqs:** Node 18+, Bun, PostgreSQL (with `CREATE EXTENSION IF NOT EXISTS vector;`), and Redis/Upstash credentials.
+**Prereqs:** Node 18+, Bun, and PostgreSQL with the pgvector extension available (the migrations enable it; the `pgvector/pgvector` Docker image includes it).
 
 ```bash
 git clone https://github.com/prathamesh0222/coretex.git
@@ -59,16 +56,13 @@ Create a `.env` with the required keys:
 
 ```
 DATABASE_URL=postgresql://user:password@localhost:5432/coretex
-NEXTAUTH_URL=http://localhost:3000
-NEXTAUTH_SECRET=your-nextauth-secret
+BETTER_AUTH_URL=http://localhost:3000
+BETTER_AUTH_SECRET=your-auth-secret
 
 GITHUB_CLIENT_ID=...
 GITHUB_CLIENT_SECRET=...
 GOOGLE_CLIENT_ID=...
 GOOGLE_CLIENT_SECRET=...
-
-UPSTASH_REDIS_REST_URL=...
-UPSTASH_REDIS_REST_TOKEN=...
 
 GEMINI_API_KEY=...
 YOUTUBE_API_KEY=...
@@ -91,31 +85,32 @@ bun run dev   # or: bun dev
 - Spaces: create themed spaces (e.g., `AI`) and store related videos, tweets, and notes together.
 - Sharing: generate share links for spaces or specific content/notes (with activation control) so others can browse your second brain safely.
 - Tags and filters: tag any item and filter by type.
-- Responsive UX: landing + dashboard with sidebar navigation, keyboard-friendly flows.
+- Responsive UX: landing + dashboard, keyboard-friendly flows.
 
-## AI, RAG, and caching
+## AI and search
 
-- Analysis (`app/api/ai/analyze`): platform metadata fetch + Gemini summarization; cached in Upstash Redis (30d) to reduce cost.
-- Embeddings (`lib/embedding.ts`): Gemini embeddings cached for 7d; stored as `vector(1536)` in Postgres.
-- Search (`app/api/search`): generate embedding for the query, fetch nearest neighbors via pgvector, rerank with Gemini, cache results for 5 minutes.
-- Rate limits (`lib/redis.ts`): Upstash Ratelimit protects search, analysis, and content creation.
+- Analysis (`app/api/analyze`): platform metadata fetch + Gemini title, tags and summary.
+- Indexing (`services/search.service.ts`): after an item is created or edited, its title, summary, tags and note text are embedded in the background and stored as `vector(768)`.
+- Search (`app/api/search`): embeds the query and returns the signed-in user's closest items by cosine similarity. Exact text matching runs in the browser and works without Gemini.
+- Rate limits (`lib/rate-limit.ts`): per user, kept in each server instance's memory.
+- Privacy: note text is sent to Google to create embeddings. On Gemini's free tier Google may use it to improve its products, so use a paid key for real users.
 
 ## Auth & security
 
-- NextAuth with Google, GitHub, and credentials (email/password).
-- Session JWTs include user id/email/username.
+- Better Auth with Google, GitHub, and email/password; sessions are stored in the database.
 - Server-side validation (Zod) and Prisma cascading deletes on user-owned data.
-- Keep `NEXTAUTH_SECRET`, provider keys, Redis tokens, and DB creds private; prefer environment variables and secret managers in production.
+- Keep `BETTER_AUTH_SECRET`, provider keys, and DB creds private; prefer environment variables and secret managers in production.
 
 ## Project map (quick tour)
 
-- `app/api/ai/analyze`: Analyze button + Gemini suggestions with caching.
-- `app/api/search`: Vector search + rerank + caching + rate limits.
-- `lib/embedding.ts`: Embedding generation and caching (Gemini → pgvector).
-- `lib/cache.ts` / `lib/redis.ts`: Upstash Redis caching and rate limiting.
-- `app/services/metadata/*`: Fetch metadata for YouTube, Twitter, Spotify.
-- `components/*`: Landing UI, dashboard, embeds, rich text editor, vector search chatbox.
-- `prisma/schema.prisma`: Core models (User, Content, Notes, Spaces, Tags, embeddings).
+- `app/api/analyze`: Gemini title, tag and summary suggestions.
+- `app/api/search`: Search by meaning.
+- `services/ai/embedding.ts`: Embedding generation (Gemini).
+- `services/search.service.ts`: Indexing and vector search.
+- `lib/rate-limit.ts`: Per-user rate limiting.
+- `services/metadata/*`: Fetch metadata for YouTube, Twitter, Spotify.
+- `components/*`: Landing UI, dashboard, embeds, rich text editor.
+- `prisma/schema.prisma`: Core models (User, Item, Space, Tag, embeddings).
 
 ## Operations
 
